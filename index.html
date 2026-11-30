@@ -136,7 +136,7 @@ input,select{font:inherit;color:var(--text);background:#11141a;border:1px solid 
 .mtl select.mtg{flex:1;min-width:0;max-width:170px;font-size:11px;padding:2px 4px;background:#13202e;border-color:#2c5a82;color:#e8f3ff;cursor:pointer}
 .mtl select.mtg.none{border-color:#b8860b;color:#ffd27f;animation:mtgb 1.6s infinite}
 @keyframes mtgb{50%{border-color:#ffd54f}}
-.dev.k-mic,.dev.k-wtx{min-width:200px}.dev.k-wrx{min-width:180px}
+.dev.k-mic,.dev.k-wtx{min-width:200px}.dev.k-snake .pt.c b{font-size:9px}.dev.k-wrx{min-width:180px}
 .mtl.rfl select{max-width:170px;font-size:11px;padding:2px 4px;flex:1;min-width:0}
 .st{font-size:10.5px;color:var(--dim);margin-top:4px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
 .hm{height:5px;background:#0c0d10;border-radius:3px;overflow:hidden;margin-top:4px}
@@ -644,7 +644,7 @@ details.qa[open] summary{color:var(--text);border-bottom-color:#3b434d}
       <ul class="lk-f">
         <li><b>장비 연결</b>아날로그·디지털 믹서, 파워앰프, 퍼스널 믹서까지 직접 케이블로 이어요.</li>
         <li><b>실제 소리</b>곡이 흐르고, 연결과 설정에 따라 들리는 소리가 바뀌어요.</li>
-        <li><b>단계별 레슨</b>마이크 하나 연결부터 리버브 걸기, 무선 마이크까지 11개 레슨.</li>
+        <li><b>단계별 레슨</b>마이크 하나 연결부터 리버브, 무선 마이크, 스테이지박스까지 12개 레슨.</li>
         <li><b>문제 해결</b>소리가 안 나거나 이상할 때 확인할 순서를 정리했어요.</li>
       </ul>
     </div>
@@ -747,6 +747,7 @@ details.qa[open] summary{color:var(--text);border-bottom-color:#3b434d}
         <button data-tab="fx">🌀 FX 리버브·딜레이</button>
         <button data-tab="out">출력 / 버스</button>
         <button data-tab="un">ULTRANET</button>
+        <button data-tab="route">🔀 라우팅</button>
       </div>
       <span id="soloInd" class="badge" style="display:none">SOLO</span>
       <button id="conListen" style="margin-left:auto" title="이 믹서의 헤드폰 출력(SOLO/PFL이 없으면 메인 믹스)을 들어요">🎧 헤드폰으로 듣기</button>
@@ -952,6 +953,9 @@ const TPL={
     desc:'감도가 높은 대형 콘덴서 마이크. <b>+48V 팬텀 전원이 반드시 필요</b>합니다. 보컬·어쿠스틱 악기에 사용하지만 무대에서는 하울링에 주의.',ports:[P('out','XLR OUT','xlr','out')]},
   sdc:{kind:'mic',icon:'🖊️',color:'cond',sens:-40,phantom:true,mt:'소형 진동판 콘덴서 (펜슬형)',
     desc:'어쿠스틱 기타·오버헤드 등에 쓰는 펜슬형 콘덴서. <b>+48V 팬텀 필요</b>.',ports:[P('out','XLR OUT','xlr','out')]},
+  dsnake:{kind:'snake',icon:'🔌',img:'dsnake',ph:70,w:430,cols:8,mt:'16 IN / 8 OUT 디지털 스네이크 (스테이지박스, S16 타입)',
+    desc:'무대에 두는 <b>디지털 스테이지박스</b>. 마이크·DI를 여기 <b>IN 1–16</b>에 꽂으면, 랜선(<b>Cat5e</b>) 한 줄로 16채널을 <b>AES50</b> 디지털 신호로 콘솔에 보내요. 굵은 아날로그 멀티케이블이 필요 없어요. 프리앰프(게인)와 +48V는 <b>콘솔에서 원격으로</b> 조절하고, 콘솔 <b>라우팅</b>에서 채널 입력을 AES50으로 바꿔야 소리가 들어와요. <b>OUT 1–8</b>로는 메인·모니터 신호를 무대에서 바로 내보내요.',
+    ports:[...rng(16,i=>P('in'+(i+1),'IN '+(i+1),'xlr','in')),...rng(8,i=>P('out'+(i+1),'OUT '+(i+1),'xlr','out')),P('aes','AES50','rj45','out')]},
   wtx:{kind:'wtx',icon:'🎤',img:'wtx',ph:64,color:'dyn',sens:-54,mt:'무선 핸드헬드 마이크 (송신기)',
     desc:'케이블 없이 쓰는 <b>무선 마이크(송신기)</b>. 마이크가 받은 소리를 전파로 <b>수신기</b>에 보내요. 수신기와 <b>같은 채널(주파수)</b>이어야 하고, <b>전원과 배터리</b>를 꼭 확인해요. 같은 채널에 송신기 2대를 켜면 서로 간섭해서 소리가 깨지거나 끊겨요.',ports:[]},
   wrx:{kind:'wrx',icon:'📡',img:'wrx',ph:58,mt:'무선 마이크 수신기',
@@ -1015,6 +1019,7 @@ inv('egtr','일렉 기타','inst','E.GTR');
 inv('bass','베이스 기타','inst','BASS');
 rng(4,i=>inv('amp','기타 앰프 '+(i+1),'amp','AMP '+(i+1)));
 inv('bassamp','베이스 앰프','amp','BASS AMP');
+inv('dsnake','디지털 스네이크 16CH','snake','16CH 스테이지박스');
 rng(2,i=>{inv('wtx','무선 마이크 '+(i+1),'wl','무선 MIC '+(i+1));inv('wrx','무선 수신기 '+(i+1),'wl','수신기 '+(i+1));});
 const RFCH=rng(8,i=>`CH ${i+1} · ${(518.2+i*3.125).toFixed(3)} MHz`);
 const rfOpt=()=>RFCH.map((t,i)=>`<option value="${i+1}">${t}</option>`).join('');
@@ -1024,10 +1029,12 @@ rng(4,i=>inv('passpk','패시브 스피커 '+(i+1),'main','PASSIVE '+(i+1)));
 rng(2,i=>inv('pamp','파워앰프 '+(i+1),'pamp','P.AMP '+(i+1)));
 rng(8,i=>inv('monspk','모니터 스피커 '+(i+1),'mon','MON '+(i+1)));
 rng(16,i=>inv('p16','퍼스널 믹서 '+(i+1),'p16','P16-'+(i+1)));
+TPL.mixer32.ports.push(P('aes','AES50 A','rj45','in'));
+const SNOUT_DEF=['mainL','mainR','aux1','aux2','aux3','aux4','aux5','aux6'];
 const invByName=n=>INV.find(i=>i.name===n);
 const MICT=[['mic58','보컬 다이내믹','58'],['mic57','악기 다이내믹','57'],['mic52','저음 다이내믹','52'],['ldc','대형 콘덴서','LDC'],['sdc','소형 콘덴서','SDC']];
 const GROUPS=[
-  ['mixer','🎛️ 믹서 (아날로그·디지털)','two'],['mic','🎤 마이크','box'],['wl','📡 무선 마이크 세트',''],['di','📦 다이렉트 박스 (DI)',''],['inst','🎸 악기',''],
+  ['mixer','🎛️ 믹서 (아날로그·디지털)','two'],['mic','🎤 마이크','box'],['wl','📡 무선 마이크 세트',''],['snake','🔌 디지털 스네이크','two'],['di','📦 다이렉트 박스 (DI)',''],['inst','🎸 악기',''],
   ['amp','📻 앰프',''],['main','🔊 메인 스피커',''],['pamp','⚡ 파워앰프','two'],['mon','🔉 모니터 스피커',''],['p16','🎧 퍼스널 믹서 (P-16)','']
 ];
 
@@ -1061,7 +1068,7 @@ function makeMix(T){
       gate:{on:false,thr:-55},comp:{on:false,thr:-20,ratio:3,att:10,rel:120,mk:0},
       pan:0,fader:-90,mute:false,solo:false,sends:rng(T.aux,()=>-90)})),
     aux:rng(T.aux,k=>({name:'AUX '+(k+1),fader:0,mute:false,pre:true})),
-    main:{fader:0,mute:false},fx:defFx(),
+    main:{fader:0,mute:false},fx:defFx(),route:['local','local','local','local'],snOut:SNOUT_DEF.slice(),
     ultra:rng(16,()=>({src:'off'})),tap:'pre',selCh:0
   };
 }
@@ -1111,6 +1118,8 @@ function targetSPL(t){
 }
 function phantomFor(uid,pid){
   const dn=down(uid,pid);if(!dn)return false;const d=S.devs[dn.uid];
+  if(TD(d).kind==='snake'&&/^in\d/.test(dn.pid)){const l=down(d.uid,'aes'),m=l&&S.devs[l.uid];if(!m||TD(m).kind!=='mixer')return false;
+    const n=+dn.pid.slice(2),M=m.props.mix;const b=(M.route||[]).findIndex(r=>r===(n<=8?'aes1':'aes2'));if(b<0)return false;const ch=M.ch[b*8+(n-1)%8];return !!(ch&&ch.phantom);}
   if(TD(d).kind==='mixer'){if(TD(d).analog&&!dn.pid.startsWith('in'))return false;const ch=d.props.mix.ch[+dn.pid.slice(2)-1];return !!(ch&&ch.phantom);}
   return false;
 }
@@ -1176,6 +1185,14 @@ function sig(uid,pid,ctx,dep){
       if(v==null||!isFinite(v)||v<-80)return {ok:false,why:d.name+' '+pl+' 출력 신호 없음 (페이더/센드 확인)',code:'mixout'};
       return {ok:true,lvl:v,kind:'line',bal:true,path:[d.name+' '+pl],src:'mix:'+uid+':'+pid};
     }
+    case 'snake':{
+      const lk=down(uid,'aes'),mx=lk&&S.devs[lk.uid];const ok=mx&&TD(mx).kind==='mixer';
+      if(pid==='aes')return ok?{ok:true,lvl:0,kind:'digital',bal:true,path:[d.name+' AES50']}:{ok:false,why:d.name+' AES50 — 디지털 믹서에 연결되지 않음',code:'noin'};
+      if(!ok)return {ok:false,why:d.name+' — AES50(Cat5e)이 디지털 믹서 32CH에 연결되지 않음',code:'noin'};
+      const n=+pid.slice(3),src=(mx.props.mix.snOut||SNOUT_DEF)[n-1]||'off';
+      if(src==='off')return {ok:false,why:d.name+' OUT '+n+' — 콘솔 라우팅에서 출력 소스가 OFF',code:'mixout'};
+      const s2=sig(mx.uid,src,{},dep+1);return s2.ok?{...s2,path:[...s2.path,d.name+' OUT '+n]}:s2;
+    }
     case 'p16':{
       const f=ultraFeed(uid);
       return f?{ok:true,lvl:0,kind:'digital',bal:true,path:['ULTRANET']}:{ok:false,why:'ULTRANET 신호 없음'};
@@ -1195,9 +1212,13 @@ function computeMixer(d){
   const C={ch:[],aux:[],main:[],out:{},ultra:[]};
   d.pk=d.pk||{ch:[],main:[-99,-99]};
   const auxSum=rng(T.aux,()=>[]);const L=[],R=[];
+  if(!T.analog){if(!M.route)M.route=['local','local','local','local'];if(!M.snOut)M.snOut=SNOUT_DEF.slice();}
   M.ch.forEach((ch,i)=>{
-    const uM=up(d.uid,'in'+(i+1)),uL=T.analog?up(d.uid,'ln'+(i+1)):null;const u=uL||uM;
-    const r={cable:u?u.cable:null,s:null,sends:[],isLine:!!uL,both:!!(uL&&uM)};
+    let uM=up(d.uid,'in'+(i+1)),snk=null;const uL=T.analog?up(d.uid,'ln'+(i+1)):null;
+    const rt=!T.analog&&M.route?M.route[Math.floor(i/8)]||'local':'local';
+    if(rt!=='local'){const sl=up(d.uid,'aes');snk=sl&&TD(S.devs[sl.uid]).kind==='snake'?S.devs[sl.uid]:null;uM=snk?up(snk.uid,'in'+((rt==='aes2'?8:0)+i%8+1)):null;}
+    const u=uL||uM;
+    const r={cable:u?u.cable:null,s:null,sends:[],isLine:!!uL,both:!!(uL&&uM),route:rt,snake:snk?snk.uid:null};
     let lvl=-Infinity;
     if(u){
       const s=sig(u.uid,u.pid,{phantom:T.analog?(!uL&&!!ch.phantom):ch.phantom},1);r.s=s;
@@ -1322,6 +1343,11 @@ function mountDev(d){
       <div class="sect">INPUTS${T.analog?' — 채널마다 MIC(위) · LINE(아래)':''}</div>${T.analog?`<div class="achgrid" style="grid-template-columns:repeat(${Math.min(8,T.ch)},1fr)">${rng(T.ch,i=>`<div class="achc"><div class="achn">CH ${i+1}</div>${portHTML(d.uid,T.ports.find(p=>p.id==='in'+(i+1)),true,'MIC')}${portHTML(d.uid,T.ports.find(p=>p.id==='ln'+(i+1)),true,'LINE')}</div>`).join('')}</div>`:`<div class="pgrid" ${gc}>${ins.map(p=>portHTML(d.uid,p)).join('')}</div>`}
       <div class="sect">OUTPUTS</div><div class="pgrid" ${gc}>${outs.map(p=>portHTML(d.uid,p)).join('')}</div>
       <button class="openbtn" data-open="con">🖥 콘솔 열기</button>`;
+  }else if(T.kind==='snake'){
+    const gc=`style="grid-template-columns:repeat(${T.cols||8},1fr)"`,pp=f=>T.ports.filter(f).map(p=>portHTML(d.uid,p,true,p.label.replace(/^(IN|OUT) /,''))).join('');
+    body+=`<div class="sect">INPUTS (마이크·DI) — 게인·+48V는 콘솔에서</div><div class="pgrid" ${gc}>${pp(p=>p.id.startsWith('in'))}</div>
+      <div class="sect">OUTPUTS (콘솔 라우팅)</div><div class="pgrid" ${gc}>${pp(p=>p.id.startsWith('out'))}</div>
+      <div class="sect">AES50 → 디지털 믹서</div><div class="ports">${portHTML(d.uid,T.ports.find(p=>p.id==='aes'))}</div><div class="st" data-m="st"></div>`;
   }else{
     body+=`<div class="ports">${T.ports.map(p=>portHTML(d.uid,p)).join('')}</div>`;
     if(T.kind==='wtx'||T.kind==='wrx')body+=`<label class="mtl rfl">📶 채널<select class="rfch" title="송신기와 수신기의 채널(주파수)을 같게 맞춰요">${rfOpt()}</select></label>`;
@@ -1375,6 +1401,10 @@ function updateStage(){
       lvlBar(q('bar'),c.ok?c.lvl:-Infinity,-70,-10);setLed(q('led'),c.ok?'g':c.code==='phantom'?'r':'');
       const mt=el.querySelector('select.mtg');if(mt&&document.activeElement!==mt&&mt.value!==d.props.target){mt.value=d.props.target;mt.classList.toggle('none',d.props.target==='none');}
       q('st').textContent=(c.ok?'신호 OK':c.code==='phantom'?'⚠ +48V 꺼짐':d.props.target==='none'?'대상을 골라 주세요':'신호 없음')+(T.phantom?' · 콘덴서(48V 필요)':' · 다이내믹');
+    }else if(T.kind==='snake'){
+      const l=down(d.uid,'aes'),m=l&&S.devs[l.uid],ok=m&&TD(m).kind==='mixer';const used=rng(16,i=>up(d.uid,'in'+(i+1))).filter(Boolean).length;
+      setLed(q('led'),ok?'g':used?'r':'');
+      if(q('st'))q('st').textContent=ok?`AES50 → ${m.name} · 입력 ${used}개 사용 중`:'AES50 미연결 — Cat5e로 디지털 믹서 32CH의 AES50 A에';
     }else if(T.kind==='wtx'){
       const rf=el.querySelector('select.rfch');if(rf&&document.activeElement!==rf&&+rf.value!==d.props.ch)rf.value=d.props.ch;
       const mt=el.querySelector('select.mtg');if(mt&&document.activeElement!==mt&&mt.value!==d.props.target){mt.value=d.props.target;mt.classList.toggle('none',d.props.target==='none');}
@@ -1553,6 +1583,10 @@ function renderIns(){
     sel.innerHTML=micOptHTML();sel.value=p.target;
     sel.onchange=()=>setMicTarget(d,sel.value);r.appendChild(sel);box.appendChild(r);
   }
+  if(T.kind==='snake'){
+    const l=down(d.uid,'aes'),m=l&&S.devs[l.uid];
+    if(m&&TD(m).kind==='mixer'){const b=document.createElement('button');b.className='wide openbtn';b.textContent='🔀 콘솔 라우팅 열기 ('+m.name+')';b.onclick=()=>{openConsole(m.uid);UI.con.tab='route';renderConsole();};box.appendChild(b);}
+  }
   if(T.kind==='wtx'||T.kind==='wrx'){
     if(T.kind==='wtx'){const r=div('row');r.innerHTML='<label>마이크 대상</label>';const sel=document.createElement('select');sel.style.flex='1';sel.id='insMicTg';
       sel.innerHTML=micOptHTML();sel.value=p.target;sel.onchange=()=>setMicTarget(d,sel.value);r.appendChild(sel);box.appendChild(r);}
@@ -1614,6 +1648,9 @@ function updIns(){
   }
   const d=S.devs[S.sel];if(!d)return;const T=TD(d),c=d.calc||{};let h='';
   if(T.kind==='mic')h=c.ok?`출력: ${c.lvl.toFixed(1)} dBu (마이크 레벨)<br>경로: ${esc(c.path.join(' → '))}`:`<span style="color:#ff8a80">출력 없음</span><br>${esc(c.why||'')}`;
+  else if(T.kind==='snake'){const l=down(d.uid,'aes'),m=l&&S.devs[l.uid];if(m&&TD(m).kind==='mixer'){const M=m.props.mix,R=M.route||[];
+      h=`AES50 연결: ${esc(m.name)}<br>`+R.map((r,b)=>r==='local'?'':`콘솔 CH ${b*8+1}–${b*8+8} ← 스테이지박스 IN ${r==='aes1'?'1–8':'9–16'}`).filter(Boolean).join('<br>')||'콘솔 입력이 모두 LOCAL (라우팅 필요)';
+      h+='<br>OUT: '+(M.snOut||SNOUT_DEF).map((o,k)=>`${k+1}=${o==='off'?'—':o.replace('main','MAIN ').replace('aux','AUX ')}`).join(' · ');}else h='AES50 미연결';}
   else if(T.kind==='wrx')h=c.ok?`출력: ${c.lvl.toFixed(1)} dBu (${d.props.lv==='line'?'라인':'마이크'} 레벨)<br>경로: ${esc(c.path.join(' → '))}`:`<span style="color:#ff8a80">출력 없음</span><br>${esc(c.why||'')}`;
   else if(T.kind==='wtx')h=!c.on?'<span style="color:#ff8a80">송신 안 함 (전원 OFF 또는 배터리 방전)</span>':`송신 중 · ${RFCH[d.props.ch-1]}<br>${c.rx.length?'수신기: '+esc(c.rx.map(r=>r.name).join(', ')):'<span style="color:#ffb300">같은 채널에 켜진 수신기가 없어요</span>'}${c.spl==null?'<br>대상 소리 없음':''}`;
   else if(T.kind==='di'){const o=c.out,t=c.thru;h=`입력: ${t&&t.ok?t.lvl.toFixed(1)+' dBu ('+kindName(t.kind)+')':'없음'}<br>XLR 출력: ${o&&o.ok?o.lvl.toFixed(1)+' dBu (마이크 레벨)':'<span style="color:#ff8a80">'+esc(o?o.why:'')+'</span>'}${o&&o.hot?'<br><span style="color:#ffb300">라인 레벨 입력 — PAD 켜기 권장</span>':''}`;}
@@ -1673,8 +1710,19 @@ function diagnose(){
   for(const d of devList('mic')){
     if(!cableAt(d.uid,'out'))add('info',`${d.name}: 꺼냈지만 케이블이 연결되지 않았어요.`,d.uid);
     else if(d.props.target==='none')add('warn',`${d.name}: 연결됐지만 아무것도 집지 않아요. 마이크 창의 「🎯 대상」을 지정하세요.`,d.uid);
-    else{const dn=down(d.uid,'out');if(dn&&TD(S.devs[dn.uid]).kind!=='mixer')add('warn',`${d.name}: 마이크 출력이 믹서가 아닌 장비에 연결됐어요.`,d.uid);}
+    else{const dn=down(d.uid,'out');if(dn&&!['mixer','snake'].includes(TD(S.devs[dn.uid]).kind))add('warn',`${d.name}: 마이크 출력이 믹서가 아닌 장비에 연결됐어요.`,d.uid);}
   }
+  for(const d of devList('snake')){
+    const l=down(d.uid,'aes'),m=l&&S.devs[l.uid];const ins=rng(16,i=>up(d.uid,'in'+(i+1)));const used=ins.filter(Boolean).length;
+    if(!l){add(used?'warn':'info',`${d.name}: AES50 단자가 연결되지 않았어요 — Cat5e 케이블로 디지털 믹서 32CH의 AES50 A에 연결하세요.`,d.uid);continue;}
+    if(TD(m).kind!=='mixer'){add('err',`${d.name}: AES50은 퍼스널 믹서가 아니라 디지털 믹서의 AES50 단자에 연결해야 해요.`,d.uid);continue;}
+    const R=m.props.mix.route||[];
+    if(ins.slice(0,8).some(Boolean)&&!R.includes('aes1'))add('warn',`${d.name}: IN 1–8에 장비가 있지만 콘솔 라우팅에 AES50 1–8이 없어요 — 콘솔 「🔀 라우팅」 탭에서 채널 묶음을 AES50 1–8로.`,d.uid);
+    if(ins.slice(8).some(Boolean)&&!R.includes('aes2'))add('warn',`${d.name}: IN 9–16에 장비가 있지만 콘솔 라우팅에 AES50 9–16이 없어요.`,d.uid);
+  }
+  for(const d of mixers){const M=d.props.mix;if(TD(d).analog||!M.route)continue;
+    M.route.forEach((r,b)=>{if(r==='local')return;const sl=up(d.uid,'aes');if(!sl||TD(S.devs[sl.uid]).kind!=='snake')add('warn',`${d.name}: CH ${b*8+1}–${b*8+8}이 AES50 입력으로 설정됐지만 스테이지박스가 연결되지 않았어요.`,d.uid);
+      const loc=rng(8,k=>up(d.uid,'in'+(b*8+k+1))).filter(Boolean).length;if(loc)add('info',`${d.name}: CH ${b*8+1}–${b*8+8}은 AES50 입력이라 본체 IN에 꽂힌 장비 ${loc}개는 들리지 않아요.`,d.uid);});}
   for(const d of devList('wtx')){const p=d.props;
     if(!p.power){add('info',`${d.name}: 전원이 꺼져 있어요.`,d.uid);continue;}
     if(p.batt==='dead')add('err',`${d.name}: 배터리 방전 — 송신이 안 돼요. 배터리를 교체하세요.`,d.uid);
@@ -1798,6 +1846,8 @@ $('#conListen').onclick=()=>{if(UI.con)setListen('pfl:'+UI.con.uid);};
 $('#conTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!UI.con)return;UI.con.tab=b.dataset.tab;renderConsole();});
 function srcLabel(d,i){
   const C=d.calc;const r=C&&C.ch[i];
+  if(r&&r.route&&r.route!=='local'&&!r.snake)return ['✕ AES50 스테이지박스 없음','bad'];
+  if(r&&r.route&&r.route!=='local'&&!r.cable)return ['— 스테이지박스 IN '+((r.route==='aes2'?8:0)+i%8+1)+' 비어 있음',''];
   if(!r||!r.cable)return ['— 미연결',''];
   if(!r.s||!r.s.ok)return ['✕ '+(r.s?r.s.why:''),'bad'];
   return [r.s.path.join(' → '),''];
@@ -1807,9 +1857,11 @@ function renderConsole(){
   const T=TD(d);$('#conImg').innerHTML=pic(T,'mhimg').replace('class="e"','class="mhemo"');$('#conTitle').textContent=`${d.name}  ·  ${T.ch}CH / AUX ${T.aux} / ULTRANET 16ch`;
   $('#conTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===UI.con.tab));
   $('#conTabs').style.display=T.analog?'none':'';
+  const rtb=$('#conTabs [data-tab="route"]');if(rtb)rtb.style.display=T.ports.some(p=>p.id==='aes')?'':'none';
+  if(UI.con.tab==='route'&&!T.ports.some(p=>p.id==='aes'))UI.con.tab='home';
   const body=$('#conBody');body.innerHTML='';UI.refs={tab:UI.con.tab};
   if(T.analog){$('#conTitle').textContent=`${d.name}  ·  아날로그 ${T.ch}CH / AUX ${T.aux}`;renderAnalog(body,d);return;}
-  ({home:()=>renderStrips(body,d,-1),sof:()=>renderSof(body,d),fx:()=>renderFx(body,d),ch:()=>renderChDetail(body,d),out:()=>renderOut(body,d),un:()=>renderUN(body,d)})[UI.con.tab]();
+  ({home:()=>renderStrips(body,d,-1),sof:()=>renderSof(body,d),fx:()=>renderFx(body,d),route:()=>renderRoute(body,d),ch:()=>renderChDetail(body,d),out:()=>renderOut(body,d),un:()=>renderUN(body,d)})[UI.con.tab]();
 }
 function renderStrips(body,d,bus){
   const T=TD(d),M=d.props.mix;const row=div('strips');UI.refs.ch=[];UI.refs.bus=bus;
@@ -2059,6 +2111,30 @@ function renderFx(body,d){
     g.appendChild(c);UI.refs.fx.push({mi,mo});
   });
   body.appendChild(g);
+}
+function renderRoute(body,d){
+  const M=d.props.mix,sl=up(d.uid,'aes'),sn=sl&&S.devs[sl.uid];const isS=sn&&TD(sn).kind==='snake';
+  if(!M.route)M.route=['local','local','local','local'];if(!M.snOut)M.snOut=SNOUT_DEF.slice();
+  const top=div('panel',`<h4>🔀 입력 라우팅 · AES50 스테이지박스</h4>
+    <div class="pchain"><span class="pc">마이크·DI</span><span class="ar">›</span><span class="pc">스테이지박스 IN 1–16</span><span class="ar">›</span><span class="pc fx">AES50 (Cat5e 1줄)</span><span class="ar">›</span><span class="pc">콘솔 채널</span><span class="ar">›</span><span class="pc m">믹스</span></div>
+    <div class="inf2">디지털 믹서는 채널마다 <b>어디서 소리를 받을지(입력 소스)</b>를 정할 수 있어요. 무대의 스테이지박스에 꽂은 마이크는 AES50으로 들어오므로, 그 채널 묶음을 <b>LOCAL(본체 입력)</b>에서 <b>AES50</b>으로 바꿔야 소리가 들어와요. 게인과 +48V는 평소처럼 콘솔 채널에서 조절하면 스테이지박스 프리앰프가 원격으로 따라와요.<br>
+    AES50 연결: ${isS?`<b style="color:#5fd068">${pic(TD(sn),'physimg')}${esc(sn.name)}</b>`:'<span style="color:#ff8a80">없음 — Cat5e로 스테이지박스 AES50 → 이 믹서 AES50 A</span>'}</div>`);
+  body.appendChild(top);
+  const g=div('panel');g.innerHTML='<h4>채널 입력 소스 (8채널씩)</h4>';
+  M.route.forEach((r,b)=>{const row=div('row');row.innerHTML=`<label style="flex:0 0 110px">CH ${b*8+1}–${b*8+8}</label>`;
+    const se=document.createElement('select');se.style.flex='1';
+    se.innerHTML=`<option value="local">LOCAL — 본체 IN ${b*8+1}–${b*8+8}</option><option value="aes1">AES50 1–8 — 스테이지박스 IN 1–8</option><option value="aes2">AES50 9–16 — 스테이지박스 IN 9–16</option>`;
+    se.value=r;se.onchange=()=>{M.route[b]=se.value;dirty();renderConsole();};row.appendChild(se);
+    const used=M.ch.slice(b*8,b*8+8).filter((c,k)=>d.calc&&d.calc.ch[b*8+k]&&d.calc.ch[b*8+k].cable).length;
+    row.appendChild(div('inf2',`연결된 입력 ${used}/8`));g.appendChild(row);});
+  const qb=document.createElement('button');qb.textContent='⚡ CH 1–16을 스테이지박스(AES50 1–16)로';qb.onclick=()=>{M.route[0]='aes1';M.route[1]='aes2';dirty();renderConsole();toast('CH 1–8 ← 스테이지박스 IN 1–8, CH 9–16 ← IN 9–16 으로 바꿨어요.','ok');};
+  const lb=document.createElement('button');lb.textContent='모두 LOCAL로';lb.onclick=()=>{M.route=['local','local','local','local'];dirty();renderConsole();};
+  const br=div('');br.style.cssText='display:flex;gap:6px;margin-top:6px';br.append(qb,lb);g.appendChild(br);body.appendChild(g);
+  const o=div('panel');o.innerHTML='<h4>스테이지박스 출력 (OUT 1–8)</h4><div class="inf2">무대에서 바로 메인·모니터 스피커로 보낼 신호를 정해요. 모니터는 해당 AUX의 센드를 올려야 소리가 나요.</div>';
+  const og=div('outgrid');const opts=`<option value="off">— OFF —</option><option value="mainL">MAIN L</option><option value="mainR">MAIN R</option>`+M.aux.map((a,k)=>`<option value="aux${k+1}">AUX ${k+1} · ${esc(a.name)}</option>`).join('');
+  M.snOut.forEach((v,k)=>{const c=div('oc');c.innerHTML=`<span class="chn">OUT ${k+1}</span>`;const se=document.createElement('select');se.innerHTML=opts;se.value=v;se.onchange=()=>{M.snOut[k]=se.value;dirty();};c.appendChild(se);
+    c.appendChild(div('phys',isS?physOut(sn,'out'+(k+1)):'(스테이지박스 없음)'));og.appendChild(c);});
+  o.appendChild(og);body.appendChild(o);
 }
 function ultraOpts(d){
   const M=d.props.mix;let o='<option value="off">— OFF —</option>';
@@ -2373,6 +2449,7 @@ function anaSVG(n){
   return 'data:image/svg+xml;utf8,'+encodeURIComponent(s+'</svg>');
 }
 IMG.ana8=anaSVG(8);IMG.ana16=anaSVG(16);
+IMG.dsnake='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 70"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d424a"/><stop offset="1" stop-color="#17191c"/></linearGradient></defs><rect x="2" y="6" width="296" height="60" rx="5" fill="url(#f)" stroke="#59626c"/><rect x="2" y="6" width="10" height="60" fill="#22262b"/><rect x="288" y="6" width="10" height="60" fill="#22262b"/>${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${30+i*21}" cy="24" r="7.5" fill="#0d0f12" stroke="#8a929c"/><circle cx="${30+i*21}" cy="48" r="7.5" fill="#0d0f12" stroke="#8a929c"/>`).join('')}${[0,1,2,3].map(i=>`<circle cx="${210+i*19}" cy="24" r="7" fill="#0d0f12" stroke="#c9a86b"/><circle cx="${210+i*19}" cy="48" r="7" fill="#0d0f12" stroke="#c9a86b"/>`).join('')}<rect x="186" y="16" width="4" height="40" fill="#2c3036"/><text x="34" y="64" font-size="6" fill="#9aa3ad" font-family="sans-serif">INPUTS 1-16</text><text x="212" y="64" font-size="6" fill="#d9c08a" font-family="sans-serif">OUT 1-8</text><rect x="20" y="9" width="40" height="5" rx="1" fill="#5fd068" opacity=".8"/></svg>`);
 IMG.wtx='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 70"><defs><radialGradient id="g" cx=".4" cy=".35"><stop offset="0" stop-color="#d9dde3"/><stop offset=".55" stop-color="#7d838c"/><stop offset="1" stop-color="#2c3036"/></radialGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset=".5" stop-color="#15171a"/><stop offset="1" stop-color="#2a2e34"/></linearGradient></defs><path d="M38 27 L140 31 Q148 35 140 39 L38 43 Z" fill="url(#b)"/><rect x="34" y="26" width="10" height="18" rx="2" fill="#1c1f23"/><circle cx="24" cy="35" r="20" fill="url(#g)"/><g stroke="#3a3f46" stroke-width="1.2"><line x1="8" y1="28" x2="40" y2="28"/><line x1="5" y1="35" x2="43" y2="35"/><line x1="8" y1="42" x2="40" y2="42"/><line x1="17" y1="17" x2="17" y2="53"/><line x1="24" y1="15" x2="24" y2="55"/><line x1="31" y1="17" x2="31" y2="53"/></g><circle cx="24" cy="35" r="20" fill="none" stroke="#2a2e34" stroke-width="2"/><rect x="70" y="30" width="22" height="10" rx="2" fill="#0d1a24" stroke="#38515f"/><text x="81" y="38" font-size="7" text-anchor="middle" fill="#7fd4ff" font-family="monospace">CH</text><circle cx="104" cy="35" r="2.5" fill="#5fd068"/></svg>`);
 IMG.wrx='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 80"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40454d"/><stop offset="1" stop-color="#191b1f"/></linearGradient></defs><line x1="22" y1="34" x2="10" y2="2" stroke="#16181b" stroke-width="5" stroke-linecap="round"/><line x1="148" y1="34" x2="160" y2="2" stroke="#16181b" stroke-width="5" stroke-linecap="round"/><rect x="6" y="30" width="158" height="44" rx="5" fill="url(#f)" stroke="#55606b"/><rect x="20" y="40" width="58" height="24" rx="3" fill="#0d1a24" stroke="#38515f"/><text x="25" y="50" font-size="8" fill="#93c9e8" font-family="monospace">RX</text><text x="25" y="60" font-size="7" fill="#93c9e8" font-family="monospace">UHF</text><g fill="#5fd068">${[0,1,2,3,4].map(i=>`<rect x="${88+i*6}" y="${58-i*4}" width="4" height="${4+i*4}" rx="1"/>`).join('')}</g><text x="88" y="68" font-size="6" fill="#9aa3ad" font-family="sans-serif">RF</text><circle cx="135" cy="52" r="9" fill="#2a2e34" stroke="#6b737d"/><line x1="135" y1="52" x2="135" y2="45" stroke="#e9ebee" stroke-width="2"/><circle cx="153" cy="52" r="3" fill="#5fd068"/></svg>`);
 IMG.pamp=(()=>{let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 70"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3f46"/><stop offset="1" stop-color="#16181b"/></linearGradient><radialGradient id="k" cx=".4" cy=".35"><stop offset="0" stop-color="#9aa0aa"/><stop offset="1" stop-color="#1b1d21"/></radialGradient></defs>';
@@ -2787,6 +2864,7 @@ function feedKey(d,seen){
   let best=1e6;const mx=devList('mixer');
   for(const p of TD(d).ports.filter(p=>p.dir==='out')){const dn=down(d.uid,p.id);if(!dn)continue;const t=S.devs[dn.uid];
     if(TD(t).kind==='mixer')best=Math.min(best,mx.indexOf(t)*1000+(+dn.pid.replace(/\D/g,'')));
+    else if(TD(t).kind==='snake')best=Math.min(best,900+(+dn.pid.replace(/\D/g,'')));
     else if(['di','amp','mic','inst'].includes(TD(t).kind))best=Math.min(best,feedKey(t,seen));}
   for(const m of devList('mic'))if(m.props.target==='dev:'+d.uid)best=Math.min(best,feedKey(m,seen));
   return best;
@@ -2805,7 +2883,7 @@ function arrange(mode){
   if(mode==='fit'){fitView();return;}
   if(mode==='snap'){all.forEach(d=>{d.x=Math.round(d.x/20)*20;d.y=Math.round(d.y/20)*20;});}
   else if(mode==='flow'){
-    const COLS=[d=>kind(d)==='inst',d=>['amp','di'].includes(kind(d)),d=>['mic','wtx','wrx'].includes(kind(d)),d=>kind(d)==='mixer',d=>kind(d)==='pamp',
+    const COLS=[d=>kind(d)==='inst',d=>['amp','di'].includes(kind(d)),d=>['mic','wtx','wrx'].includes(kind(d)),d=>['mixer','snake'].includes(kind(d)),d=>kind(d)==='pamp',
       d=>kind(d)==='spk'&&TD(d).role==='main',d=>(kind(d)==='spk'&&TD(d).role==='mon')||kind(d)==='p16'];
     let x=60;
     COLS.forEach((f,ci)=>{const items=all.filter(f);if(!items.length)return;
@@ -2815,7 +2893,7 @@ function arrange(mode){
       for(const d of items){const[w,h]=devSize(d);if(y+h>H-40&&y>60){x+=cw+40;y=60;cw=0;}d.x=x;d.y=y;y+=h+28;cw=Math.max(cw,w);}
       x+=cw+120;});
   }else{
-    const ROWS=[['mixer'],['inst'],['di'],['amp'],['mic','wtx','wrx'],['pamp'],['spk'],['p16']];let y=60;
+    const ROWS=[['mixer','snake'],['inst'],['di'],['amp'],['mic','wtx','wrx'],['pamp'],['spk'],['p16']];let y=60;
     for(const ks of ROWS){const items=all.filter(d=>ks.includes(kind(d))).sort((a,b)=>(a.tpl<b.tpl?-1:a.tpl>b.tpl?1:0)||byName(a,b));if(!items.length)continue;
       let x=60,rh=0;for(const d of items){const[w,h]=devSize(d);if(x+w>W-40&&x>60){x=60;y+=rh+30;rh=0;}d.x=x;d.y=y;x+=w+34;rh=Math.max(rh,h);}
       y+=rh+70;}
@@ -2857,9 +2935,9 @@ const MODEL={mixer8:'아날로그 믹서 8CH',mixer16:'아날로그 믹서 16CH'
   mic58:'다이내믹 보컬 마이크 (SM58 타입)',mic57:'다이내믹 악기 마이크 (SM57 타입)',mic52:'다이내믹 저음 마이크 (Beta52 타입)',ldc:'대형 콘덴서 마이크',sdc:'소형 콘덴서 마이크',
   dip:'패시브 DI',dia:'액티브 DI',edrum:'전자드럼',synth:'신디사이저',agtr:'어쿠스틱 기타',egtr:'일렉 기타',bass:'베이스 기타',amp:'기타 앰프',bassamp:'베이스 앰프',
   mainspk:'액티브 메인 스피커',passpk:'패시브 스피커 (8Ω)',monspk:'액티브 모니터 스피커',pamp:'파워앰프 2CH',p16:'퍼스널 믹서 (P-16 타입)',
-  wtx:'무선 핸드헬드 마이크 (송신기)',wrx:'무선 마이크 수신기'};
-const CATN=d=>{const T=TD(d);return {mixer:'믹서',mic:'마이크',wtx:'무선 마이크',wrx:'무선 마이크',di:'DI 박스',inst:'악기',amp:'앰프',spk:T.role==='mon'?'모니터 스피커':'메인 스피커',pamp:'파워앰프',p16:'퍼스널 믹서'}[T.kind];};
-const CATORD=['믹서','마이크','무선 마이크','DI 박스','악기','앰프','메인 스피커','파워앰프','모니터 스피커','퍼스널 믹서'];
+  wtx:'무선 핸드헬드 마이크 (송신기)',wrx:'무선 마이크 수신기',dsnake:'디지털 스네이크 16IN/8OUT (AES50 스테이지박스)'};
+const CATN=d=>{const T=TD(d);return {mixer:'믹서',mic:'마이크',wtx:'무선 마이크',wrx:'무선 마이크',snake:'디지털 스네이크',di:'DI 박스',inst:'악기',amp:'앰프',spk:T.role==='mon'?'모니터 스피커':'메인 스피커',pamp:'파워앰프',p16:'퍼스널 믹서'}[T.kind];};
+const CATORD=['믹서','디지털 스네이크','마이크','무선 마이크','DI 박스','악기','앰프','메인 스피커','파워앰프','모니터 스피커','퍼스널 믹서'];
 function bez(a,b){const sag=40+Math.min(240,Math.abs(b[0]-a[0])*0.22+Math.abs(b[1]-a[1])*0.12);const c1=[a[0],a[1]+sag],c2=[b[0],b[1]+sag];
   const t=.5,m=t*(1-t);return {mid:[(1-t)**3*a[0]+3*(1-t)**2*t*c1[0]+3*m*t*c2[0]+t**3*b[0],(1-t)**3*a[1]+3*(1-t)**2*t*c1[1]+3*m*t*c2[1]+t**3*b[1]],maxY:Math.max(a[1],b[1])+sag*.75};}
 function cableOrder(){return S.cables.slice().sort((p,q)=>{const a=S.devs[p.from.uid],b=S.devs[q.from.uid];return (a.x-b.x)||(a.y-b.y)||p.from.pid.localeCompare(q.from.pid);});}
@@ -3186,6 +3264,17 @@ LESSONS.push({id:'l11',lv:'기초',t:'무선 마이크: 송신기와 수신기',
   {t:'간섭 체험: 같은 채널 2대',x:'무선 마이크 2대를 <b>같은 채널</b>로 켜면 수신기가 어느 쪽 전파를 받을지 몰라 <b>간섭</b>이 생겨요. 직접 확인해 보고, 마지막엔 서로 <b>다른 채널</b>로 정리해요.',how:'「무선 MIC 2」를 꺼내 채널을 1번 마이크와 같게 → 수신기에 「⚠ 간섭」 확인 → 2번 마이크 채널을 다른 번호로 바꾸기.',ok:()=>{const w=devList('wtx');return w.length>=2&&new Set(w.map(d=>d.props.ch)).size===w.length&&!!wlCh()&&wlCh().r.s.ok;},hl:()=>[invSel('무선 마이크 2')]}
 ]});
 
+const snFind=()=>chFind((r,src)=>!!r.snake&&TD(src).kind==='mic','mixer32');
+LESSONS.push({id:'l12',lv:'고급',t:'디지털 스네이크 (스테이지박스)',d:'무대 입력을 랜선 한 줄로 콘솔에 보내고, 콘솔에서 라우팅해요.',steps:[
+  {t:'32CH 디지털 믹서 꺼내기',x:'디지털 스네이크는 <b>AES50</b> 단자가 있는 <b>32CH 디지털 믹서</b>와 함께 써요. 콘솔은 객석 뒤(FOH)에 두고, 무대와는 랜선 한 줄로 이어요.',how:'장비 창고 → 믹서 → 「32CH 디지털」.',ok:()=>!!first('mixer32'),hl:()=>[invSel('디지털 믹서 32CH (X32)')]},
+  {t:'스테이지박스 꺼내기',x:'<b>스테이지박스</b>는 무대 위에 두는 입출력 상자예요. 무대의 마이크·DI를 여기에 꽂으면 무대에서 콘솔까지 굵은 멀티케이블 대신 <b>Cat5e 한 줄</b>이면 돼요.',how:'장비 창고 → 🔌 디지털 스네이크 → 「16CH 스테이지박스」.',ok:()=>devList('snake').length>0,hl:()=>[invSel('디지털 스네이크 16CH')]},
+  {t:'Cat5e로 AES50 연결',x:'스테이지박스의 <b>AES50</b>과 믹서의 <b>AES50 A</b>를 Cat5e로 이어요. 이 한 줄로 입력 16채널이 콘솔로, 출력 8채널이 무대로 동시에 오가요.',how:'케이블 「Cat5e」 → 스테이지박스 「AES50」 → 32CH 믹서 「AES50 A」.',ok:()=>cab('cat',(d,p)=>isK('snake')(d)&&p==='aes',(d,p)=>!!d&&d.tpl==='mixer32'&&p==='aes'),hl:()=>[cabSel('cat'),portSel(first('dsnake')&&devList('snake')[0],'aes'),portSel(first('mixer32'),'aes')]},
+  {t:'마이크를 스테이지박스 IN 1에',x:'이제 마이크는 믹서가 아니라 <b>스테이지박스</b>에 꽂아요. 보컬 마이크를 꺼내 노래할 사람을 정하고 IN 1에 연결하세요.',how:'마이크 → 58 보컬 다이내믹 → 🎯 대상 「보컬 1」 → XLR로 스테이지박스 「IN 1」.',ok:()=>cab('xlr',isK('mic'),(d,p)=>isK('snake')(d)&&p==='in1')&&devList('mic').some(m=>m.props.target!=='none'),hl:()=>[micSel('mic58'),portSel(devList('snake')[0],'in1')]},
+  {t:'콘솔 라우팅: AES50으로',x:'아직 콘솔 CH 1은 본체(LOCAL) IN 1을 듣고 있어요. 디지털 콘솔은 <b>채널마다 입력 소스를 정하는</b> 라우팅이 있어요. CH 1–8을 <b>AES50 1–8</b>로 바꿔야 스테이지박스 소리가 들어와요.',how:'32CH 콘솔 열기 → 「🔀 라우팅」 탭 → CH 1–8 을 「AES50 1–8 — 스테이지박스 IN 1–8」로 (또는 ⚡ 버튼).',ok:()=>{const m=first('mixer32');return !!m&&(m.props.mix.route||[])[0]==='aes1';},hl:()=>UI.con?['#conTabs [data-tab="route"]']:[`.dev[data-uid="${(first('mixer32')||{}).uid}"] [data-open]`]},
+  {t:'게인 맞추기 (원격 프리앰프)',x:'게인과 +48V는 콘솔 채널에서 평소처럼 조절해요. 실제 프리앰프는 스테이지박스 안에 있고 <b>콘솔이 원격으로 조절</b>해요.',how:'HOME 탭 → CH 01 GAIN을 노래할 때 -18 근처가 되도록 → 페이더 올리기.',ok:()=>goodGain(snFind())},
+  {t:'무대 출력: OUT → 모니터',x:'스테이지박스의 <b>OUT 1–8</b>은 콘솔 신호를 무대로 돌려보내요. 기본 설정은 OUT 1·2 = MAIN L/R, OUT 3–8 = AUX 1–6이에요. 무대 모니터를 바로 옆 스테이지박스에서 연결해요.',how:'모니터 스피커를 꺼내 XLR로 스테이지박스 「OUT 3」(AUX 1) → 모니터 「INPUT」, 콘솔에서 보컬 채널 AUX 1 센드 올리기.',ok:()=>devList('spk').some(sp=>{const u=up(sp.uid,'in');return !!u&&TD(S.devs[u.uid]).kind==='snake'&&sp.calc&&sp.calc.on;}),hl:()=>[invSel('모니터 스피커 1'),portSel(devList('snake')[0],'out3')]}
+]});
+
 const GUIDE=[
  {c:'🎤 소리를 받는 장비',it:[
   {tpl:'mic58',n:'다이내믹 마이크',r:'목소리·악기 소리를 전기 신호로 바꿔요. 튼튼하고 하울링에 강해 무대에서 가장 많이 써요.',k:'XLR OUT → 믹서 MIC',tip:'전원 필요 없음'},
@@ -3199,6 +3288,7 @@ const GUIDE=[
  {c:'🎚️ 소리를 섞는 장비',it:[
   {tpl:'mixer8',n:'아날로그 믹서',r:'노브와 페이더가 기능마다 하나씩. 채널마다 MIC(XLR)·LINE(1/4") 입력.',k:'입력 ← 마이크·DI·악기 / MAIN → 메인 · AUX → 모니터',tip:'게인 → EQ → AUX → 팬 → 페이더'},
   {tpl:'mixer18',n:'디지털 믹서',r:'소리를 숫자로 처리. 컴프·게이트·씬 저장, ULTRANET 디지털 출력.',k:'입력·출력은 아날로그와 같음 + ULTRANET(Cat5e)',tip:'화면/앱에서 조작'},
+  {tpl:'dsnake',n:'디지털 스네이크 (스테이지박스)',r:'무대에 두는 입출력 상자. 마이크 16개를 받아 랜선 한 줄(AES50)로 콘솔에 보내고, 출력 8개로 무대 스피커에 신호를 돌려줘요.',k:'마이크·DI → IN 1–16 · AES50(Cat5e) → 32CH 믹서 AES50 A · OUT 1–8 → 스피커',tip:'콘솔 라우팅에서 AES50 지정'},
   {tpl:'p16',n:'퍼스널 믹서 (P-16)',r:'연주자가 16채널을 직접 섞어 자기 모니터를 만드는 장치.',k:'ULTRANET IN ← 믹서 · THRU → 다음 P-16',tip:'Cat5e 케이블'}]},
  {c:'🔊 소리를 키워서 내보내는 장비',it:[
   {tpl:'mainspk',n:'액티브 스피커',r:'앰프가 내장된 스피커. 믹서 출력을 바로 꽂아요.',k:'INPUT ← (XLR/TRS) 믹서 MAIN · LINK → 다음 스피커',tip:'전원·볼륨 있음'},
@@ -3335,6 +3425,10 @@ const QA=[
   a:'이펙트 센드 버스가 <b>PRE</b>(페이더 앞)로 되어 있어서 그래요. PRE는 채널 페이더와 상관없이 센드가 나가므로 원음을 내려도 울림은 그대로예요. 이펙트용 버스는 <b>POST</b>로 바꾸세요. (모니터용 AUX는 반대로 PRE가 기본)',
   s:['FX 입력으로 쓰는 AUX를 찾기','그 AUX를 POST로 전환','채널 페이더를 내려 울림이 함께 줄어드는지 확인'],
   sim:'「출력 / 버스」 탭의 PRE/POST 버튼, 또는 FX 탭의 「POST로 바꾸기」 버튼.',r:[]},
+ {c:'🔇 소리가 안 나요',q:'스테이지박스(디지털 스네이크)에 꽂은 마이크만 소리가 안 나요.',
+  a:'스테이지박스 입력은 랜선(AES50)을 타고 콘솔로 들어오는데, 콘솔이 그 채널을 <b>본체 입력(LOCAL)</b>으로 듣고 있으면 소리가 안 나요. 콘솔 <b>라우팅</b>에서 채널 입력 소스를 <b>AES50</b>으로 바꿔야 해요. 랜선 연결과 +48V(콘덴서)도 확인하세요.',
+  s:['스테이지박스 AES50 ↔ 콘솔 AES50 단자가 Cat5e로 연결됐는지','콘솔 라우팅: 그 채널 묶음이 AES50 1–8 / 9–16인지','스테이지박스 IN 번호와 콘솔 채널 번호가 맞는지','콘덴서·액티브 DI는 그 콘솔 채널의 +48V'],
+  sim:'32CH 디지털 콘솔의 「🔀 라우팅」 탭과 신호 진단 창을 보세요. 레슨 12에서 처음부터 연습할 수 있어요.',r:[]},
  {c:'⚠️ 잘못 설치하기 쉬운 것',q:'1/4" 악기·라인 장비를 꽂은 채널에 +48V를 켜도 되나요?',
   a:'켜지 않는 게 원칙이에요. 언밸런스 연결에서는 팬텀 전압이 한쪽 선에만 걸려 장비에 무리가 갈 수 있어요. 1/4" 악기는 <b>DI를 거치면</b> DI가 팬텀이 악기 쪽으로 가는 걸 막아 줘요. 옛날 리본 마이크도 팬텀에 손상될 수 있으니 조심하세요.',
   s:['+48V는 콘덴서·액티브 DI 채널만','팬텀이 전체 일괄 스위치인 믹서라면 라인 장비는 LINE 입력이나 DI로','리본 마이크는 꽂기 전에 팬텀 끄기'],
