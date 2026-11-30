@@ -1026,7 +1026,6 @@ inv('bass','베이스 기타','inst','BASS');
 rng(4,i=>inv('amp','기타 앰프 '+(i+1),'amp','AMP '+(i+1)));
 inv('bassamp','베이스 앰프','amp','BASS AMP');
 inv('dsnake','디지털 스네이크 16CH','snake','16CH 스테이지박스');
-['A','B'].forEach(k=>{inv('c5f',`Cat5 스네이크 ${k} 암(F)`,'c5',`${k} · 암(F) 입력`);inv('c5m',`Cat5 스네이크 ${k} 수(M)`,'c5',`${k} · 수(M) 출력`);});
 rng(2,i=>{inv('wtx','무선 마이크 '+(i+1),'wl','무선 MIC '+(i+1));inv('wrx','무선 수신기 '+(i+1),'wl','수신기 '+(i+1));});
 const RFCH=rng(8,i=>`CH ${i+1} · ${(518.2+i*3.125).toFixed(3)} MHz`);
 const rfOpt=()=>RFCH.map((t,i)=>`<option value="${i+1}">${t}</option>`).join('');
@@ -1036,12 +1035,13 @@ rng(4,i=>inv('passpk','패시브 스피커 '+(i+1),'main','PASSIVE '+(i+1)));
 rng(2,i=>inv('pamp','파워앰프 '+(i+1),'pamp','P.AMP '+(i+1)));
 rng(8,i=>inv('monspk','모니터 스피커 '+(i+1),'mon','MON '+(i+1)));
 rng(16,i=>inv('p16','퍼스널 믹서 '+(i+1),'p16','P16-'+(i+1)));
+'ABCDEFGHIJ'.split('').forEach(k=>{inv('c5f',`Cat5 스네이크 ${k} 암(F)`,'c5',`${k} 암(F)`);inv('c5m',`Cat5 스네이크 ${k} 수(M)`,'c5',`${k} 수(M)`);});
 TPL.mixer32.ports.push(P('aes','AES50 A','rj45','in'));
 const SNOUT_DEF=['mainL','mainR','aux1','aux2','aux3','aux4','aux5','aux6'];
 const invByName=n=>INV.find(i=>i.name===n);
 const MICT=[['mic58','보컬 다이내믹','58'],['mic57','악기 다이내믹','57'],['mic52','저음 다이내믹','52'],['ldc','대형 콘덴서','LDC'],['sdc','소형 콘덴서','SDC']];
 const GROUPS=[
-  ['mixer','🎛️ 믹서 (아날로그·디지털)','two'],['mic','🎤 마이크','box'],['wl','📡 무선 마이크 세트',''],['snake','🔌 디지털 스네이크','two'],['c5','🔗 Cat5 오디오 스네이크 (4CH)','two'],['di','📦 다이렉트 박스 (DI)',''],['inst','🎸 악기',''],
+  ['mixer','🎛️ 믹서 (아날로그·디지털)','two'],['mic','🎤 마이크','box'],['wl','📡 무선 마이크 세트',''],['snake','🔌 디지털 스네이크','two'],['c5','🔗 Cat5 오디오 스네이크 (4CH · 10조)',''],['di','📦 다이렉트 박스 (DI)',''],['inst','🎸 악기',''],
   ['amp','📻 앰프',''],['main','🔊 메인 스피커',''],['pamp','⚡ 파워앰프','two'],['mon','🔉 모니터 스피커',''],['p16','🎧 퍼스널 믹서 (P-16)','']
 ];
 
@@ -3318,7 +3318,7 @@ LESSONS.push({id:'l12',lv:'고급',t:'디지털 스네이크 (스테이지박스
 const c5Ch=n=>chFind((r,src)=>TD(src).kind==='c5m'&&r.cable.from.pid==='out'+n);
 LESSONS.push({id:'l13',lv:'중급',t:'Cat5 오디오 스네이크 (4CH)',d:'랜선 한 줄로 마이크 4개를 믹서까지 — 암·수 박스 짝 맞추기.',steps:[
   STEP_MIXER,
-  {t:'암(F)·수(M) 박스 꺼내기',x:'Cat5 오디오 스네이크는 <b>두 개가 한 쌍</b>이에요. <b>암(F)</b> 박스는 콤보 입력 단자라 무대 쪽, <b>수(M)</b> 박스는 XLR 수 단자라 믹서 쪽에 둬요. 케이블 단자도 출력은 수(M), 입력은 암(F)이라는 규칙 그대로예요.',how:'장비 창고 → 🔗 Cat5 오디오 스네이크 → 「A · 암(F) 입력」과 「A · 수(M) 출력」.',ok:()=>devList('c5f').length>0&&devList('c5m').length>0,hl:()=>[invSel('Cat5 스네이크 A 암(F)'),invSel('Cat5 스네이크 A 수(M)')]},
+  {t:'암(F)·수(M) 박스 꺼내기',x:'Cat5 오디오 스네이크는 <b>두 개가 한 쌍</b>이에요. <b>암(F)</b> 박스는 콤보 입력 단자라 무대 쪽, <b>수(M)</b> 박스는 XLR 수 단자라 믹서 쪽에 둬요. 케이블 단자도 출력은 수(M), 입력은 암(F)이라는 규칙 그대로예요.',how:'장비 창고 → 🔗 Cat5 오디오 스네이크 → 「A 암(F)」과 「A 수(M)」 (같은 글자끼리 한 세트).',ok:()=>devList('c5f').length>0&&devList('c5m').length>0,hl:()=>[invSel('Cat5 스네이크 A 암(F)'),invSel('Cat5 스네이크 A 수(M)')]},
   {t:'Cat5e로 두 박스 연결',x:'랜선 안에는 꼬인 선 <b>4쌍</b>이 있어요. 이 박스는 한 쌍마다 밸런스 오디오 1채널을 실어서 <b>4채널</b>을 보내요. 디지털 변환이 없는 <b>아날로그</b> 연결이라 짝 박스끼리만 이어요.',how:'케이블 「Cat5e」 → 암 박스 「RJ45」 → 수 박스 「RJ45」.',ok:()=>cab('cat',(d,p)=>isK('c5f')(d)&&p==='net',(d,p)=>isK('c5m')(d)&&p==='net'),hl:()=>[cabSel('cat'),portSel(devList('c5f')[0],'net'),portSel(devList('c5m')[0],'net')]},
   {t:'마이크 → 암 박스 IN 1',x:'무대의 마이크는 가까운 <b>암(F) 박스</b>에 꽂아요. 콤보 단자라 XLR과 1/4" 둘 다 들어가요.',how:'마이크 → 58 보컬 다이내믹 → 🎯 대상 「보컬 1」 → XLR로 암 박스 「IN 1」.',ok:()=>cab('xlr',isK('mic'),(d,p)=>isK('c5f')(d)&&p==='in1')&&devList('mic').some(m=>m.props.target!=='none'),hl:()=>[micSel('mic58'),portSel(devList('c5f')[0],'in1')]},
   {t:'수 박스 OUT 1 → 믹서',x:'암 박스 <b>IN 1</b>로 들어간 소리는 수 박스 <b>OUT 1</b>로 그대로 나와요. 번호가 1:1로 대응하니 <b>번호를 꼭 맞춰요</b>.',how:'XLR로 수 박스 「OUT 1」 → 믹서의 비어 있는 IN 단자.',ok:()=>cab('xlr',(d,p)=>isK('c5m')(d)&&p==='out1',(d,p)=>!!d&&TD(d).kind==='mixer'&&inPort(p)),hl:()=>[portSel(devList('c5m')[0],'out1'),freeMic()]},
