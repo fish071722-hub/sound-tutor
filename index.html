@@ -136,7 +136,8 @@ input,select{font:inherit;color:var(--text);background:#11141a;border:1px solid 
 .mtl select.mtg{flex:1;min-width:0;max-width:170px;font-size:11px;padding:2px 4px;background:#13202e;border-color:#2c5a82;color:#e8f3ff;cursor:pointer}
 .mtl select.mtg.none{border-color:#b8860b;color:#ffd27f;animation:mtgb 1.6s infinite}
 @keyframes mtgb{50%{border-color:#ffd54f}}
-.dev.k-mic{min-width:200px}
+.dev.k-mic,.dev.k-wtx{min-width:200px}.dev.k-wrx{min-width:180px}
+.mtl.rfl select{max-width:170px;font-size:11px;padding:2px 4px;flex:1;min-width:0}
 .st{font-size:10.5px;color:var(--dim);margin-top:4px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
 .hm{height:5px;background:#0c0d10;border-radius:3px;overflow:hidden;margin-top:4px}
 .hm i{display:block;height:100%;width:0;background:#3ddc84;transition:width .08s}
@@ -643,7 +644,7 @@ details.qa[open] summary{color:var(--text);border-bottom-color:#3b434d}
       <ul class="lk-f">
         <li><b>장비 연결</b>아날로그·디지털 믹서, 파워앰프, 퍼스널 믹서까지 직접 케이블로 이어요.</li>
         <li><b>실제 소리</b>곡이 흐르고, 연결과 설정에 따라 들리는 소리가 바뀌어요.</li>
-        <li><b>단계별 레슨</b>마이크 하나 연결부터 리버브 걸기까지 10개 레슨.</li>
+        <li><b>단계별 레슨</b>마이크 하나 연결부터 리버브 걸기, 무선 마이크까지 11개 레슨.</li>
         <li><b>문제 해결</b>소리가 안 나거나 이상할 때 확인할 순서를 정리했어요.</li>
       </ul>
     </div>
@@ -951,6 +952,11 @@ const TPL={
     desc:'감도가 높은 대형 콘덴서 마이크. <b>+48V 팬텀 전원이 반드시 필요</b>합니다. 보컬·어쿠스틱 악기에 사용하지만 무대에서는 하울링에 주의.',ports:[P('out','XLR OUT','xlr','out')]},
   sdc:{kind:'mic',icon:'🖊️',color:'cond',sens:-40,phantom:true,mt:'소형 진동판 콘덴서 (펜슬형)',
     desc:'어쿠스틱 기타·오버헤드 등에 쓰는 펜슬형 콘덴서. <b>+48V 팬텀 필요</b>.',ports:[P('out','XLR OUT','xlr','out')]},
+  wtx:{kind:'wtx',icon:'🎤',img:'wtx',ph:64,color:'dyn',sens:-54,mt:'무선 핸드헬드 마이크 (송신기)',
+    desc:'케이블 없이 쓰는 <b>무선 마이크(송신기)</b>. 마이크가 받은 소리를 전파로 <b>수신기</b>에 보내요. 수신기와 <b>같은 채널(주파수)</b>이어야 하고, <b>전원과 배터리</b>를 꼭 확인해요. 같은 채널에 송신기 2대를 켜면 서로 간섭해서 소리가 깨지거나 끊겨요.',ports:[]},
+  wrx:{kind:'wrx',icon:'📡',img:'wrx',ph:58,mt:'무선 마이크 수신기',
+    desc:'무선 마이크의 전파를 받아 오디오 신호로 바꿔 주는 <b>수신기</b>. <b>XLR OUT</b>을 믹서 MIC 입력에 연결해요. 송신기와 <b>채널(주파수)이 같아야</b> 소리가 나와요. 출력 레벨은 <b>MIC</b>(기본)와 <b>LINE</b> 중 고르는데, LINE으로 두고 믹서 MIC 입력에 꽂으면 너무 커서 찌그러지기 쉬워요. 팬텀 전원은 필요 없어요.',
+    ports:[P('out','XLR OUT','xlr','out')]},
   dip:{kind:'di',active:false,icon:'📦',img:'dip',ph:64,
     desc:'<b>패시브 DI</b> — 트랜스포머로 Hi-Z 언밸런스 악기 신호를 Lo-Z 밸런스 마이크 레벨(XLR)로 바꿉니다. 전원 불필요. <b>THRU</b>로 원래 신호를 앰프에 그대로 보낼 수 있어요. PAD(-20dB)는 신디·전자드럼 같은 라인 레벨용, GND LIFT는 험(웅~) 노이즈 제거용.',
     ports:[P('in','INPUT','q','in'),P('thru','THRU','q','out'),P('out','XLR OUT','xlr','out')]},
@@ -1009,6 +1015,10 @@ inv('egtr','일렉 기타','inst','E.GTR');
 inv('bass','베이스 기타','inst','BASS');
 rng(4,i=>inv('amp','기타 앰프 '+(i+1),'amp','AMP '+(i+1)));
 inv('bassamp','베이스 앰프','amp','BASS AMP');
+rng(2,i=>{inv('wtx','무선 마이크 '+(i+1),'wl','무선 MIC '+(i+1));inv('wrx','무선 수신기 '+(i+1),'wl','수신기 '+(i+1));});
+const RFCH=rng(8,i=>`CH ${i+1} · ${(518.2+i*3.125).toFixed(3)} MHz`);
+const rfOpt=()=>RFCH.map((t,i)=>`<option value="${i+1}">${t}</option>`).join('');
+const BATT={full:'🔋 새 배터리',low:'🪫 배터리 부족',dead:'⛔ 배터리 방전'};
 rng(4,i=>inv('mainspk','메인 스피커 '+(i+1),'main','MAIN '+(i+1)));
 rng(4,i=>inv('passpk','패시브 스피커 '+(i+1),'main','PASSIVE '+(i+1)));
 rng(2,i=>inv('pamp','파워앰프 '+(i+1),'pamp','P.AMP '+(i+1)));
@@ -1017,7 +1027,7 @@ rng(16,i=>inv('p16','퍼스널 믹서 '+(i+1),'p16','P16-'+(i+1)));
 const invByName=n=>INV.find(i=>i.name===n);
 const MICT=[['mic58','보컬 다이내믹','58'],['mic57','악기 다이내믹','57'],['mic52','저음 다이내믹','52'],['ldc','대형 콘덴서','LDC'],['sdc','소형 콘덴서','SDC']];
 const GROUPS=[
-  ['mixer','🎛️ 믹서 (아날로그·디지털)','two'],['mic','🎤 마이크','box'],['di','📦 다이렉트 박스 (DI)',''],['inst','🎸 악기',''],
+  ['mixer','🎛️ 믹서 (아날로그·디지털)','two'],['mic','🎤 마이크','box'],['wl','📡 무선 마이크 세트',''],['di','📦 다이렉트 박스 (DI)',''],['inst','🎸 악기',''],
   ['amp','📻 앰프',''],['main','🔊 메인 스피커',''],['pamp','⚡ 파워앰프','two'],['mon','🔉 모니터 스피커',''],['p16','🎧 퍼스널 믹서 (P-16)','']
 ];
 
@@ -1059,6 +1069,8 @@ function defProps(T){
   switch(T.kind){
     case 'mixer':return {mix:makeMix(T)};
     case 'mic':return {target:'none'};
+    case 'wtx':return {target:'none',power:true,ch:1,batt:'full'};
+    case 'wrx':return {power:true,ch:1,lv:'mic'};
     case 'di':return {pad:false,lift:false};
     case 'inst':return {play:true,vol:0};
     case 'amp':return {power:true,vol:5};
@@ -1116,6 +1128,20 @@ function sig(uid,pid,ctx,dep){
       const td=t.startsWith('dev:')?S.devs[t.slice(4)]:null;
       const src=t.startsWith('vox')?t:td&&TD(td).kind==='amp'?'amp:'+td.uid:td?'dev:'+td.uid+':out':null;
       return {ok:true,lvl:spl-94+T.sens,kind:'mic',bal:true,path:[tName(t),d.name],src,color:T.color};
+    }
+    case 'wrx':{
+      if(!d.props.power)return {ok:false,why:d.name+' 전원 OFF',code:'off'};
+      const same=devList('wtx').filter(x=>x.props.ch===d.props.ch),txs=same.filter(x=>x.props.power&&x.props.batt!=='dead');
+      if(!txs.length){const a=same[0];return {ok:false,why:d.name+' — '+(a?(a.props.power?a.name+' 배터리 방전 (배터리 교체)':a.name+' 전원 OFF'):'CH '+d.props.ch+'에 켜진 무선 마이크가 없음 (송신기와 채널을 맞추세요)'),code:'rf'};}
+      if(txs.length>1)return {ok:false,why:d.name+' — CH '+d.props.ch+'에 무선 마이크 '+txs.length+'대가 동시에 켜져 간섭 (송신기마다 채널을 다르게)',code:'rf2'};
+      const tx=txs[0],t=tx.props.target;
+      if(tx.props.batt==='low'&&Math.sin(S.t*2.3+hs(tx.uid))>0.45)return {ok:false,why:tx.name+' 배터리 부족 — 소리가 툭툭 끊겨요 (배터리 교체)',code:'drop'};
+      if(!t||t==='none')return {ok:false,why:tx.name+' — 아무 소리도 집지 않음 (🎯 대상 지정)',code:'notgt'};
+      const spl=targetSPL(t);if(spl==null)return {ok:false,why:tx.name+' → '+tName(t)+' 에서 소리가 나지 않음',code:'silent'};
+      const td=t.startsWith('dev:')?S.devs[t.slice(4)]:null;
+      const src=t.startsWith('vox')?t:td&&TD(td).kind==='amp'?'amp:'+td.uid:td?'dev:'+td.uid+':out':null;
+      const line=d.props.lv==='line';
+      return {ok:true,lvl:spl-94+TD(tx).sens+(line?30:0),kind:line?'line':'mic',bal:true,path:[tName(t),tx.name+' (무선 CH'+d.props.ch+')',d.name],src,color:'dyn'};
     }
     case 'di':{
       const u=up(uid,'in');if(!u)return {ok:false,why:d.name+' INPUT에 연결된 악기 없음',code:'noin'};
@@ -1251,6 +1277,9 @@ function computeAll(){
     d.calc={link:true,pos:f.pos,mixer:f.mixer.uid,inp:U,ch,L:sumDb(L)+m,R:sumDb(R)+m};
   }
   for(const d of devList('mic'))d.calc=sig(d.uid,'out',{phantom:phantomFor(d.uid,'out')});
+  for(const d of devList('wrx'))d.calc=sig(d.uid,'out',{});
+  for(const d of devList('wtx')){const p=d.props,on=p.power&&p.batt!=='dead',spl=on&&p.target!=='none'?targetSPL(p.target):null;
+    const rx=devList('wrx').filter(r=>r.props.power&&r.props.ch===p.ch);d.calc={on,spl,rx};}
   for(const d of devList('di'))d.calc={out:sig(d.uid,'out',{phantom:phantomFor(d.uid,'out')}),thru:sig(d.uid,'thru',{phantom:false})};
   for(const d of devList('inst'))d.calc={on:S.playing&&d.props.play};
 }
@@ -1274,7 +1303,7 @@ const micOptHTML=()=>micOpts().map(o=>`<option value="${o[0]}">${esc(o[1])}</opt
 let MICOPT='';
 function refreshMicSelects(force){
   const h=micOptHTML();if(!force&&h===MICOPT)return;MICOPT=h;
-  for(const d of devList('mic')){const sel=world.querySelector(`.dev[data-uid="${d.uid}"] select.mtg`);if(!sel)continue;sel.innerHTML=h;if(![...sel.options].some(o=>o.value===d.props.target))d.props.target='none';sel.value=d.props.target;sel.classList.toggle('none',d.props.target==='none');}
+  for(const d of [...devList('mic'),...devList('wtx')]){const sel=world.querySelector(`.dev[data-uid="${d.uid}"] select.mtg`);if(!sel)continue;sel.innerHTML=h;if(![...sel.options].some(o=>o.value===d.props.target))d.props.target='none';sel.value=d.props.target;sel.classList.toggle('none',d.props.target==='none');}
   const ins=$('#insMicTg');if(ins&&S.devs[S.sel]){ins.innerHTML=h;ins.value=S.devs[S.sel].props.target;}
 }
 function setMicTarget(d,v){
@@ -1295,12 +1324,14 @@ function mountDev(d){
       <button class="openbtn" data-open="con">🖥 콘솔 열기</button>`;
   }else{
     body+=`<div class="ports">${T.ports.map(p=>portHTML(d.uid,p)).join('')}</div>`;
-    if(T.kind==='mic')body+=`<label class="mtl">🎯 대상<select class="mtg${d.props.target==='none'?' none':''}" title="이 마이크 앞에서 소리를 내는 대상">${micOptHTML()}</select></label>`;
+    if(T.kind==='wtx'||T.kind==='wrx')body+=`<label class="mtl rfl">📶 채널<select class="rfch" title="송신기와 수신기의 채널(주파수)을 같게 맞춰요">${rfOpt()}</select></label>`;
+    if(T.kind==='mic'||T.kind==='wtx')body+=`<label class="mtl">🎯 대상<select class="mtg${d.props.target==='none'?' none':''}" title="이 마이크 앞에서 소리를 내는 대상">${micOptHTML()}</select></label>`;
     body+=`<div class="hm"><i data-m="bar"></i></div><div class="st" data-m="st"></div>`;
     if(T.kind==='p16')body+=`<button class="openbtn" data-open="p16" style="background:#2a1f44;border-color:#5b44a0;color:#e5dbff">🎧 P-16 열기</button>`;
   }
   el.innerHTML=`<div class="dh"><span class="ic">${T.icon}</span><span class="dn">${esc(d.name)}</span><span class="led" data-m="led"></span><button class="del" data-del="1" title="창고로 반납 (제거)">✕</button></div><div class="db">${body}</div>`;
   el.classList.toggle('sel',S.sel===d.uid);
+  const rf=el.querySelector('select.rfch');if(rf){rf.value=d.props.ch;rf.onchange=()=>{d.props.ch=+rf.value;dirty();if(S.sel===d.uid)renderIns();};rf.addEventListener('pointerdown',e=>e.stopPropagation());}
   const mt=el.querySelector('select.mtg');if(mt){mt.value=d.props.target;mt.onchange=()=>setMicTarget(d,mt.value);mt.addEventListener('pointerdown',e=>e.stopPropagation());}
 }
 function portXY(uid,pid){
@@ -1344,6 +1375,17 @@ function updateStage(){
       lvlBar(q('bar'),c.ok?c.lvl:-Infinity,-70,-10);setLed(q('led'),c.ok?'g':c.code==='phantom'?'r':'');
       const mt=el.querySelector('select.mtg');if(mt&&document.activeElement!==mt&&mt.value!==d.props.target){mt.value=d.props.target;mt.classList.toggle('none',d.props.target==='none');}
       q('st').textContent=(c.ok?'신호 OK':c.code==='phantom'?'⚠ +48V 꺼짐':d.props.target==='none'?'대상을 골라 주세요':'신호 없음')+(T.phantom?' · 콘덴서(48V 필요)':' · 다이내믹');
+    }else if(T.kind==='wtx'){
+      const rf=el.querySelector('select.rfch');if(rf&&document.activeElement!==rf&&+rf.value!==d.props.ch)rf.value=d.props.ch;
+      const mt=el.querySelector('select.mtg');if(mt&&document.activeElement!==mt&&mt.value!==d.props.target){mt.value=d.props.target;mt.classList.toggle('none',d.props.target==='none');}
+      lvlBar(q('bar'),c.spl!=null?c.spl-94+T.sens:-Infinity,-70,-10);
+      setLed(q('led'),!d.props.power?'':d.props.batt==='dead'?'r':d.props.batt==='low'?'y':c.spl!=null?'g':'');
+      q('st').textContent=!d.props.power?'전원 OFF':d.props.batt==='dead'?'⛔ 배터리 방전':`${d.props.batt==='low'?'🪫 배터리 부족':'🔋'} · ${c.rx&&c.rx.length?'수신기 연결 ('+c.rx.map(r=>r.name).join(', ')+')':'같은 채널 수신기 없음'}`;
+    }else if(T.kind==='wrx'){
+      const rf=el.querySelector('select.rfch');if(rf&&document.activeElement!==rf&&+rf.value!==d.props.ch)rf.value=d.props.ch;
+      lvlBar(q('bar'),c.ok?c.lvl-(d.props.lv==='line'?30:0):-Infinity,-70,-10);
+      setLed(q('led'),!d.props.power?'':c.ok?'g':(c.code==='rf2'||c.code==='drop')?'r':'y');
+      q('st').textContent=!d.props.power?'전원 OFF':c.ok?`📶 RF OK · ${c.path[1].replace(/ \(무선.*$/,'')} · ${d.props.lv==='line'?'LINE 출력':'MIC 출력'}`:c.code==='rf2'?'⚠ 간섭 (같은 채널 송신기 2대)':c.code==='drop'?'⚠ 신호 끊김 (배터리)':c.code==='rf'?'📶 RF 신호 없음':'신호 없음 · '+(c.why||'').replace(/^.*— /,'');
     }else if(T.kind==='di'){
       const o=c.out||{},t=c.thru||{};lvlBar(q('bar'),o.ok?o.lvl:t.ok?t.lvl-20:-Infinity,-70,-10);
       setLed(q('led'),o.ok?'g':(t.ok&&o.code==='phantom')?'r':t.ok?'y':'');
@@ -1382,6 +1424,7 @@ function place(id,x,y){
   const it=INV.find(i=>i.id===id);if(!it)return null;const T=TPL[it.tpl];
   const d={uid:id,tpl:it.tpl,name:it.name,x:Math.round(clamp(x,0,W-200)),y:Math.round(clamp(y,0,H-120)),props:defProps(T)};
   if(it.tpl==='synth')d.props.part=it.name.endsWith('2')?'arp':'pad';
+  if(it.tpl==='wtx'||it.tpl==='wrx')d.props.ch=+it.name.slice(-1)||1;
   S.devs[id]=d;mountDev(d);renderInv();dirty();requestAnimationFrame(drawCables);return d;
 }
 function placeMic(tpl,x,y){
@@ -1402,7 +1445,7 @@ document.addEventListener('keydown',e=>{if(!ASK)return;if(e.key==='Escape'){e.pr
 function removeDev(uid){
   const d=S.devs[uid];if(!d)return;
   S.cables=S.cables.filter(c=>c.from.uid!==uid&&c.to.uid!==uid);
-  for(const m of devList('mic'))if(m.props.target==='dev:'+uid)m.props.target='none';
+  for(const m of [...devList('mic'),...devList('wtx')])if(m.props.target==='dev:'+uid)m.props.target='none';
   delete S.devs[uid];const el=world.querySelector(`.dev[data-uid="${uid}"]`);if(el)el.remove();audioForget(uid);
   if(UI.con&&UI.con.uid===uid)closeConsole();if(UI.p16&&UI.p16.uid===uid)closeP16();
   if(S.sel===uid)select(null);
@@ -1510,6 +1553,17 @@ function renderIns(){
     sel.innerHTML=micOptHTML();sel.value=p.target;
     sel.onchange=()=>setMicTarget(d,sel.value);r.appendChild(sel);box.appendChild(r);
   }
+  if(T.kind==='wtx'||T.kind==='wrx'){
+    if(T.kind==='wtx'){const r=div('row');r.innerHTML='<label>마이크 대상</label>';const sel=document.createElement('select');sel.style.flex='1';sel.id='insMicTg';
+      sel.innerHTML=micOptHTML();sel.value=p.target;sel.onchange=()=>setMicTarget(d,sel.value);r.appendChild(sel);box.appendChild(r);}
+    box.appendChild(rowToggle('전원','POWER ON','OFF',()=>p.power,v=>p.power=v));
+    const r2=div('row');r2.innerHTML='<label>채널 (주파수)</label>';const cs=document.createElement('select');cs.style.flex='1';cs.innerHTML=rfOpt();cs.value=p.ch;
+    cs.onchange=()=>{p.ch=+cs.value;dirty();const c2=world.querySelector(`.dev[data-uid="${d.uid}"] select.rfch`);if(c2)c2.value=p.ch;};r2.appendChild(cs);box.appendChild(r2);
+    const r3=div('row');const bs=document.createElement('select');bs.style.flex='1';
+    if(T.kind==='wtx'){r3.innerHTML='<label>배터리</label>';bs.innerHTML=Object.entries(BATT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');bs.value=p.batt;bs.onchange=()=>{p.batt=bs.value;dirty();};}
+    else{r3.innerHTML='<label>출력 레벨</label>';bs.innerHTML='<option value="mic">MIC 레벨 (믹서 MIC 입력용 · 기본)</option><option value="line">LINE 레벨 (+30 dB · 라인 입력용)</option>';bs.value=p.lv;bs.onchange=()=>{p.lv=bs.value;dirty();};}
+    r3.appendChild(bs);box.appendChild(r3);
+  }
   if(T.kind==='di'){
     box.appendChild(rowToggle('PAD','-20 dB ON','OFF',()=>p.pad,v=>p.pad=v));
     box.appendChild(rowToggle('GND LIFT','LIFT ON','OFF',()=>p.lift,v=>p.lift=v));
@@ -1560,6 +1614,8 @@ function updIns(){
   }
   const d=S.devs[S.sel];if(!d)return;const T=TD(d),c=d.calc||{};let h='';
   if(T.kind==='mic')h=c.ok?`출력: ${c.lvl.toFixed(1)} dBu (마이크 레벨)<br>경로: ${esc(c.path.join(' → '))}`:`<span style="color:#ff8a80">출력 없음</span><br>${esc(c.why||'')}`;
+  else if(T.kind==='wrx')h=c.ok?`출력: ${c.lvl.toFixed(1)} dBu (${d.props.lv==='line'?'라인':'마이크'} 레벨)<br>경로: ${esc(c.path.join(' → '))}`:`<span style="color:#ff8a80">출력 없음</span><br>${esc(c.why||'')}`;
+  else if(T.kind==='wtx')h=!c.on?'<span style="color:#ff8a80">송신 안 함 (전원 OFF 또는 배터리 방전)</span>':`송신 중 · ${RFCH[d.props.ch-1]}<br>${c.rx.length?'수신기: '+esc(c.rx.map(r=>r.name).join(', ')):'<span style="color:#ffb300">같은 채널에 켜진 수신기가 없어요</span>'}${c.spl==null?'<br>대상 소리 없음':''}`;
   else if(T.kind==='di'){const o=c.out,t=c.thru;h=`입력: ${t&&t.ok?t.lvl.toFixed(1)+' dBu ('+kindName(t.kind)+')':'없음'}<br>XLR 출력: ${o&&o.ok?o.lvl.toFixed(1)+' dBu (마이크 레벨)':'<span style="color:#ff8a80">'+esc(o?o.why:'')+'</span>'}${o&&o.hot?'<br><span style="color:#ffb300">라인 레벨 입력 — PAD 켜기 권장</span>':''}`;}
   else if(T.kind==='inst')h=c.on?`출력: 약 ${(T.lvl+d.props.vol).toFixed(0)} dBu · ${kindName(T.sk)}`:'정지';
   else if(T.kind==='amp'){const spl=c.on?targetSPL('dev:'+d.uid):null;h=c.s&&c.s.ok?`입력: ${c.s.lvl.toFixed(1)} dBu (${kindName(c.s.kind)})<br>`:'입력: 없음<br>';h+=spl?`앰프 음압 ≈ ${spl.toFixed(0)} dB SPL`:'소리 안 남';}
@@ -1618,6 +1674,20 @@ function diagnose(){
     if(!cableAt(d.uid,'out'))add('info',`${d.name}: 꺼냈지만 케이블이 연결되지 않았어요.`,d.uid);
     else if(d.props.target==='none')add('warn',`${d.name}: 연결됐지만 아무것도 집지 않아요. 마이크 창의 「🎯 대상」을 지정하세요.`,d.uid);
     else{const dn=down(d.uid,'out');if(dn&&TD(S.devs[dn.uid]).kind!=='mixer')add('warn',`${d.name}: 마이크 출력이 믹서가 아닌 장비에 연결됐어요.`,d.uid);}
+  }
+  for(const d of devList('wtx')){const p=d.props;
+    if(!p.power){add('info',`${d.name}: 전원이 꺼져 있어요.`,d.uid);continue;}
+    if(p.batt==='dead')add('err',`${d.name}: 배터리 방전 — 송신이 안 돼요. 배터리를 교체하세요.`,d.uid);
+    else if(p.batt==='low')add('warn',`${d.name}: 배터리 부족 — 소리가 툭툭 끊겨요. 공연 전에 새 배터리로!`,d.uid);
+    if(p.target==='none')add('warn',`${d.name}: 아무것도 집지 않아요. 「🎯 대상」을 지정하세요.`,d.uid);
+    if(!devList('wrx').some(r=>r.props.ch===p.ch))add('info',`${d.name}: CH ${p.ch}에 맞춘 수신기가 없어요. 수신기 채널을 같게 맞추세요.`,d.uid);
+  }
+  for(const d of devList('wrx')){
+    const dn=down(d.uid,'out'),c=d.calc||{};
+    if(!dn)add('info',`${d.name}: XLR OUT이 믹서에 연결되지 않았어요.`,d.uid);
+    if(!d.props.power){add('info',`${d.name}: 전원이 꺼져 있어요.`,d.uid);continue;}
+    if(!c.ok&&c.code!=='drop')add(c.code==='rf2'?'err':'warn',c.why,d.uid);
+    if(dn&&d.props.lv==='line'&&TD(S.devs[dn.uid]).kind==='mixer'&&/^in\d/.test(dn.pid))add('warn',`${d.name}: LINE 출력을 믹서 MIC 입력에 연결 — 너무 커서 찌그러지기 쉬워요. 수신기 출력 레벨을 MIC로 바꾸세요.`,d.uid);
   }
   for(const d of devList('di')){
     const th=down(d.uid,'thru');
@@ -2303,6 +2373,8 @@ function anaSVG(n){
   return 'data:image/svg+xml;utf8,'+encodeURIComponent(s+'</svg>');
 }
 IMG.ana8=anaSVG(8);IMG.ana16=anaSVG(16);
+IMG.wtx='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 70"><defs><radialGradient id="g" cx=".4" cy=".35"><stop offset="0" stop-color="#d9dde3"/><stop offset=".55" stop-color="#7d838c"/><stop offset="1" stop-color="#2c3036"/></radialGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset=".5" stop-color="#15171a"/><stop offset="1" stop-color="#2a2e34"/></linearGradient></defs><path d="M38 27 L140 31 Q148 35 140 39 L38 43 Z" fill="url(#b)"/><rect x="34" y="26" width="10" height="18" rx="2" fill="#1c1f23"/><circle cx="24" cy="35" r="20" fill="url(#g)"/><g stroke="#3a3f46" stroke-width="1.2"><line x1="8" y1="28" x2="40" y2="28"/><line x1="5" y1="35" x2="43" y2="35"/><line x1="8" y1="42" x2="40" y2="42"/><line x1="17" y1="17" x2="17" y2="53"/><line x1="24" y1="15" x2="24" y2="55"/><line x1="31" y1="17" x2="31" y2="53"/></g><circle cx="24" cy="35" r="20" fill="none" stroke="#2a2e34" stroke-width="2"/><rect x="70" y="30" width="22" height="10" rx="2" fill="#0d1a24" stroke="#38515f"/><text x="81" y="38" font-size="7" text-anchor="middle" fill="#7fd4ff" font-family="monospace">CH</text><circle cx="104" cy="35" r="2.5" fill="#5fd068"/></svg>`);
+IMG.wrx='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 80"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40454d"/><stop offset="1" stop-color="#191b1f"/></linearGradient></defs><line x1="22" y1="34" x2="10" y2="2" stroke="#16181b" stroke-width="5" stroke-linecap="round"/><line x1="148" y1="34" x2="160" y2="2" stroke="#16181b" stroke-width="5" stroke-linecap="round"/><rect x="6" y="30" width="158" height="44" rx="5" fill="url(#f)" stroke="#55606b"/><rect x="20" y="40" width="58" height="24" rx="3" fill="#0d1a24" stroke="#38515f"/><text x="25" y="50" font-size="8" fill="#93c9e8" font-family="monospace">RX</text><text x="25" y="60" font-size="7" fill="#93c9e8" font-family="monospace">UHF</text><g fill="#5fd068">${[0,1,2,3,4].map(i=>`<rect x="${88+i*6}" y="${58-i*4}" width="4" height="${4+i*4}" rx="1"/>`).join('')}</g><text x="88" y="68" font-size="6" fill="#9aa3ad" font-family="sans-serif">RF</text><circle cx="135" cy="52" r="9" fill="#2a2e34" stroke="#6b737d"/><line x1="135" y1="52" x2="135" y2="45" stroke="#e9ebee" stroke-width="2"/><circle cx="153" cy="52" r="3" fill="#5fd068"/></svg>`);
 IMG.pamp=(()=>{let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 70"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3f46"/><stop offset="1" stop-color="#16181b"/></linearGradient><radialGradient id="k" cx=".4" cy=".35"><stop offset="0" stop-color="#9aa0aa"/><stop offset="1" stop-color="#1b1d21"/></radialGradient></defs>';
   s+='<rect x="2" y="4" width="236" height="62" rx="3" fill="url(#f)" stroke="#000" stroke-width="2"/><rect x="8" y="9" width="12" height="52" rx="3" fill="#2a2d33" stroke="#555"/><rect x="220" y="9" width="12" height="52" rx="3" fill="#2a2d33" stroke="#555"/>';
   [[70,'A'],[150,'B']].forEach(([x,t])=>{s+=`<circle cx="${x}" cy="35" r="17" fill="url(#k)" stroke="#000" stroke-width="1.5"/><rect x="${x-1.5}" y="20" width="3" height="10" fill="#e8e8e8"/><text x="${x}" y="64" font-size="7" fill="#aab" text-anchor="middle" font-family="sans-serif">CH ${t}</text>`;
@@ -2733,7 +2805,7 @@ function arrange(mode){
   if(mode==='fit'){fitView();return;}
   if(mode==='snap'){all.forEach(d=>{d.x=Math.round(d.x/20)*20;d.y=Math.round(d.y/20)*20;});}
   else if(mode==='flow'){
-    const COLS=[d=>kind(d)==='inst',d=>['amp','di'].includes(kind(d)),d=>kind(d)==='mic',d=>kind(d)==='mixer',d=>kind(d)==='pamp',
+    const COLS=[d=>kind(d)==='inst',d=>['amp','di'].includes(kind(d)),d=>['mic','wtx','wrx'].includes(kind(d)),d=>kind(d)==='mixer',d=>kind(d)==='pamp',
       d=>kind(d)==='spk'&&TD(d).role==='main',d=>(kind(d)==='spk'&&TD(d).role==='mon')||kind(d)==='p16'];
     let x=60;
     COLS.forEach((f,ci)=>{const items=all.filter(f);if(!items.length)return;
@@ -2743,7 +2815,7 @@ function arrange(mode){
       for(const d of items){const[w,h]=devSize(d);if(y+h>H-40&&y>60){x+=cw+40;y=60;cw=0;}d.x=x;d.y=y;y+=h+28;cw=Math.max(cw,w);}
       x+=cw+120;});
   }else{
-    const ROWS=[['mixer'],['inst'],['di'],['amp'],['mic'],['pamp'],['spk'],['p16']];let y=60;
+    const ROWS=[['mixer'],['inst'],['di'],['amp'],['mic','wtx','wrx'],['pamp'],['spk'],['p16']];let y=60;
     for(const ks of ROWS){const items=all.filter(d=>ks.includes(kind(d))).sort((a,b)=>(a.tpl<b.tpl?-1:a.tpl>b.tpl?1:0)||byName(a,b));if(!items.length)continue;
       let x=60,rh=0;for(const d of items){const[w,h]=devSize(d);if(x+w>W-40&&x>60){x=60;y+=rh+30;rh=0;}d.x=x;d.y=y;x+=w+34;rh=Math.max(rh,h);}
       y+=rh+70;}
@@ -2784,9 +2856,10 @@ const PCOL={xlr:'#1d6fd8',trs:'#15a34a',ts:'#e8780c',spk:'#db2777',cat:'#7c3aed'
 const MODEL={mixer8:'아날로그 믹서 8CH',mixer16:'아날로그 믹서 16CH',mixer18:'디지털 믹서 18CH (XR18 타입)',mixer32:'디지털 믹서 32CH (X32 타입)',
   mic58:'다이내믹 보컬 마이크 (SM58 타입)',mic57:'다이내믹 악기 마이크 (SM57 타입)',mic52:'다이내믹 저음 마이크 (Beta52 타입)',ldc:'대형 콘덴서 마이크',sdc:'소형 콘덴서 마이크',
   dip:'패시브 DI',dia:'액티브 DI',edrum:'전자드럼',synth:'신디사이저',agtr:'어쿠스틱 기타',egtr:'일렉 기타',bass:'베이스 기타',amp:'기타 앰프',bassamp:'베이스 앰프',
-  mainspk:'액티브 메인 스피커',passpk:'패시브 스피커 (8Ω)',monspk:'액티브 모니터 스피커',pamp:'파워앰프 2CH',p16:'퍼스널 믹서 (P-16 타입)'};
-const CATN=d=>{const T=TD(d);return {mixer:'믹서',mic:'마이크',di:'DI 박스',inst:'악기',amp:'앰프',spk:T.role==='mon'?'모니터 스피커':'메인 스피커',pamp:'파워앰프',p16:'퍼스널 믹서'}[T.kind];};
-const CATORD=['믹서','마이크','DI 박스','악기','앰프','메인 스피커','파워앰프','모니터 스피커','퍼스널 믹서'];
+  mainspk:'액티브 메인 스피커',passpk:'패시브 스피커 (8Ω)',monspk:'액티브 모니터 스피커',pamp:'파워앰프 2CH',p16:'퍼스널 믹서 (P-16 타입)',
+  wtx:'무선 핸드헬드 마이크 (송신기)',wrx:'무선 마이크 수신기'};
+const CATN=d=>{const T=TD(d);return {mixer:'믹서',mic:'마이크',wtx:'무선 마이크',wrx:'무선 마이크',di:'DI 박스',inst:'악기',amp:'앰프',spk:T.role==='mon'?'모니터 스피커':'메인 스피커',pamp:'파워앰프',p16:'퍼스널 믹서'}[T.kind];};
+const CATORD=['믹서','마이크','무선 마이크','DI 박스','악기','앰프','메인 스피커','파워앰프','모니터 스피커','퍼스널 믹서'];
 function bez(a,b){const sag=40+Math.min(240,Math.abs(b[0]-a[0])*0.22+Math.abs(b[1]-a[1])*0.12);const c1=[a[0],a[1]+sag],c2=[b[0],b[1]+sag];
   const t=.5,m=t*(1-t);return {mid:[(1-t)**3*a[0]+3*(1-t)**2*t*c1[0]+3*m*t*c2[0]+t**3*b[0],(1-t)**3*a[1]+3*(1-t)**2*t*c1[1]+3*m*t*c2[1]+t**3*b[1]],maxY:Math.max(a[1],b[1])+sag*.75};}
 function cableOrder(){return S.cables.slice().sort((p,q)=>{const a=S.devs[p.from.uid],b=S.devs[q.from.uid];return (a.x-b.x)||(a.y-b.y)||p.from.pid.localeCompare(q.from.pid);});}
@@ -3102,10 +3175,22 @@ LESSONS.push({id:'l10',lv:'중급',t:'리버브·딜레이: AUX/BUS로 FX 걸기
   {t:'POST 확인: 페이더를 내리면 울림도 함께',x:'보컬 채널 페이더를 쭉 내려 보세요. POST 센드라서 <b>울림도 같이 사라져요</b>. 공연 중 노래가 끝나 페이더를 내렸는데 리버브만 남는 사고를 막아 줘요.',how:'HOME에서 보컬 채널 페이더를 -40dB 이하로 내리고 FX 리턴 미터가 같이 떨어지는지 확인. 확인했으면 다시 올려 주세요!',ok:()=>{const f=fxF();return fxOn(f,0)&&!f.m.props.mix.aux[fxBus(f.m.props.mix.fx[0])].pre&&f.ch.fader<=-40;}}
 ]});
 
+const wlCh=()=>chFind((r,src)=>TD(src).kind==='wrx');
+LESSONS.push({id:'l11',lv:'기초',t:'무선 마이크: 송신기와 수신기',d:'채널(주파수)을 맞추고 배터리를 확인하는 무선 마이크 세팅.',steps:[
+  STEP_MIXER,
+  {t:'무선 마이크 세트 꺼내기',x:'무선 마이크는 <b>송신기(마이크)</b>와 <b>수신기</b>가 한 세트예요. 마이크가 받은 소리를 전파로 보내면 수신기가 받아서 믹서로 보내요.',how:'장비 창고 → 📡 무선 마이크 세트 → 「무선 MIC 1」과 「수신기 1」을 클릭하세요.',ok:()=>devList('wtx').length>0&&devList('wrx').length>0,hl:()=>[invSel('무선 마이크 1'),invSel('무선 수신기 1')]},
+  {t:'수신기 → 믹서 (XLR)',x:'케이블은 <b>수신기</b>에서 믹서로 연결해요. 마이크 쪽에는 케이블이 없어요. 수신기 출력은 마이크 레벨이라 믹서 <b>MIC 입력</b>에 꽂아요.',how:'케이블 「XLR」 → 수신기 「XLR OUT」 → 믹서의 비어 있는 IN 단자.',ok:()=>cab('xlr',isK('wrx'),(d,p)=>!!d&&TD(d).kind==='mixer'&&inPort(p)),hl:()=>[cabSel('xlr'),portSel(first('wrx'),'out'),freeMic()]},
+  {t:'노래할 사람 정하기',x:'무선 마이크도 일반 마이크처럼 앞에서 소리가 나야 해요. 마이크 카드의 <b>🎯 대상</b>에서 가수를 골라요.',how:'무선 마이크 카드의 「🎯 대상」 → 「보컬 1 (메인 멜로디)」.',ok:()=>devList('wtx').some(d=>d.props.target!=='none'),hl:()=>devList('wtx').slice(0,1).map(d=>`.dev[data-uid="${d.uid}"] select.mtg`)},
+  {t:'채널(주파수) 맞추기',x:'송신기와 수신기의 <b>📶 채널</b>이 같아야 소리가 전달돼요. 수신기 카드에 「📶 RF OK」가 보이면 성공! 공연장에서는 세트마다 <b>다른 채널</b>을 써요.',how:'수신기와 무선 마이크 카드의 「📶 채널」을 같은 번호로 맞추세요. (RF 신호 없음 → 채널이 다르거나 마이크 전원·배터리 문제)',ok:()=>{const f=wlCh();return !!f&&f.r.s&&f.r.s.ok;},hl:()=>[...devList('wrx').slice(0,1),...devList('wtx').slice(0,1)].map(d=>`.dev[data-uid="${d.uid}"] select.rfch`)},
+  {t:'게인 맞추고 소리 내기',x:'이제 일반 마이크와 똑같아요. 믹서에서 그 채널의 <b>게인</b>을 맞추고 페이더를 올려요.',how:'콘솔 열기 → 수신기가 꽂힌 채널 GAIN을 노래할 때 미터가 -18 근처가 되도록 → 페이더 올리기.',ok:()=>goodGain(wlCh())},
+  {t:'간섭 체험: 같은 채널 2대',x:'무선 마이크 2대를 <b>같은 채널</b>로 켜면 수신기가 어느 쪽 전파를 받을지 몰라 <b>간섭</b>이 생겨요. 직접 확인해 보고, 마지막엔 서로 <b>다른 채널</b>로 정리해요.',how:'「무선 MIC 2」를 꺼내 채널을 1번 마이크와 같게 → 수신기에 「⚠ 간섭」 확인 → 2번 마이크 채널을 다른 번호로 바꾸기.',ok:()=>{const w=devList('wtx');return w.length>=2&&new Set(w.map(d=>d.props.ch)).size===w.length&&!!wlCh()&&wlCh().r.s.ok;},hl:()=>[invSel('무선 마이크 2')]}
+]});
+
 const GUIDE=[
  {c:'🎤 소리를 받는 장비',it:[
   {tpl:'mic58',n:'다이내믹 마이크',r:'목소리·악기 소리를 전기 신호로 바꿔요. 튼튼하고 하울링에 강해 무대에서 가장 많이 써요.',k:'XLR OUT → 믹서 MIC',tip:'전원 필요 없음'},
   {tpl:'ldc',n:'콘덴서 마이크',r:'예민하고 섬세하게 담아요. 어쿠스틱 악기·합창·녹음용.',k:'XLR OUT → 믹서 MIC',tip:'+48V 팬텀 전원 필수'},
+  {tpl:'wrx',n:'무선 마이크 세트',r:'마이크(송신기)가 소리를 전파로 보내고, 수신기가 받아서 믹서로 보내요. 선이 없어 움직이며 노래하는 보컬·진행자에게 좋아요.',k:'무선 마이크 ⟶ (전파) ⟶ 수신기 XLR OUT → 믹서 MIC',tip:'송·수신기 채널 같게 · 배터리 확인 · 채널은 세트마다 다르게'},
   {tpl:'dip',n:'DI 박스',r:'기타·베이스·신디의 1/4" 신호를 마이크처럼 XLR 밸런스 신호로 바꿔요.',k:'악기 → (TS) INPUT · XLR OUT → 믹서 · THRU → 앰프',tip:'액티브 DI는 +48V · 라인 악기는 PAD'}]},
  {c:'🎸 소리를 내는 장비',it:[
   {tpl:'egtr',n:'일렉 기타',r:'악기 레벨(Hi-Z) 신호. 주로 앰프로 소리를 만들어요.',k:'OUT → (TS) 기타 앰프 또는 DI',tip:'믹서에 직접 꽂지 않기'},
@@ -3219,7 +3304,7 @@ const QA=[
  {c:'🔇 소리가 안 나요',q:'공연 중에 소리가 툭툭 끊겨요.',
   a:'무선 마이크라면 <b>배터리·수신기와의 거리·가림</b>이 가장 흔한 원인이에요. 유선이라면 케이블·커넥터 접촉 불량, 그리고 입력이 과해서 스피커·앰프 <b>보호회로</b>가 작동하는 경우도 있어요.',
   s:['무선: 배터리 교체, 수신기 위치·가림 확인','유선: 커넥터를 흔들어 보며 잡음이 나는지 → 케이블 교체','앰프·스피커 LIMIT/PROTECT 램프 → 입력·게인 낮추기'],
-  sim:'스피커 카드의 LIMIT 표시와 파워앰프 카드의 CLIP/PROTECT를 확인해 보세요.',r:['nti','ycxr']},
+  sim:'무선 마이크 속성에서 배터리를 「배터리 부족」으로 바꾸면 실제로 소리가 툭툭 끊겨요. 레슨 11에서 무선 마이크 세팅을 연습할 수 있어요. 스피커 카드의 LIMIT, 파워앰프 카드의 CLIP/PROTECT도 확인해 보세요.',r:['nti','ycxr']},
  {c:'🔊 소리가 이상해요',q:'소리가 찌그러져요(지지직, 깨지는 소리).',
   a:'대부분 <b>게인(입력)이 너무 높아서</b> 생기는 클리핑이에요. 게인에서 이미 찌그러진 소리는 페이더를 내려도 고쳐지지 않으니 <b>게인을 내려야</b> 해요. 노래가 가장 클 때 PEAK(빨강)가 켜지지 않게 맞추세요.',
   s:['가장 큰 소리를 내며 PEAK가 살짝 켜질 때까지 올린 뒤, 거기서 조금(약 15%) 내리기','미터가 노랑까지는 OK, 빨강 PEAK는 켜지지 않게','EQ로 많이 올려도 찌그러질 수 있어요 → 올리기보다 깎기'],
