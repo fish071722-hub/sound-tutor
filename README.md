@@ -4,6 +4,7 @@
 
 - **바로 사용:** https://fish071722-hub.github.io/sound-tutor/
 - **전체 다운로드 (앱 + 사용설명서 + 사용법 영상, ZIP 약 50MB):** https://fish071722-hub.github.io/sound-tutor/download/hongjipsa-sound-tutor.zip
+- **사용법 영상 (MP4, 1분 45초):** https://fish071722-hub.github.io/sound-tutor/download/usage-video.mp4
 - **사용설명서 (PDF):** https://fish071722-hub.github.io/sound-tutor/download/manual.pdf
 
 ## 오프라인으로 쓰기
