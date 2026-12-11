@@ -964,6 +964,8 @@ const TPL={
     ports:[P('net','RJ45 (Cat5e)','rj45','in'),...rng(4,i=>P('out'+(i+1),'OUT '+(i+1),'xlr','out'))]},
   wtx:{kind:'wtx',icon:'🎤',img:'wtx',ph:64,color:'dyn',sens:-54,mt:'무선 핸드헬드 마이크 (송신기)',
     desc:'케이블 없이 쓰는 <b>무선 마이크(송신기)</b>. 마이크가 받은 소리를 전파로 <b>수신기</b>에 보내요. 수신기와 <b>같은 채널(주파수)</b>이어야 하고, <b>전원과 배터리</b>를 꼭 확인해요. 같은 채널에 송신기 2대를 켜면 서로 간섭해서 소리가 깨지거나 끊겨요.',ports:[]},
+  wpk:{kind:'wtx',icon:'🎙️',img:'wpk',ph:64,color:'cond',sens:-52,mt:'무선 핀마이크 (바디팩 송신기 + 라발리에)',
+    desc:'옷깃에 집게로 꽂는 작은 <b>핀마이크(라발리에)</b>와 허리에 차는 <b>바디팩 송신기</b> 세트. 손이 자유로워 강의·연극·뮤지컬·진행에 써요. 핀마이크는 보통 <b>무지향성 콘덴서</b>라 주변 소리도 잘 들어오고 하울링에 약해요 → <b>턱 아래 15~20cm</b> 가슴 중앙에 달고, 스피커 앞으로 다가가지 않게 해요. 수신기와 <b>채널(주파수)</b>을 맞추고, 바디팩의 <b>전원·배터리·MUTE</b>를 확인해요.',ports:[]},
   wrx:{kind:'wrx',icon:'📡',img:'wrx',ph:58,mt:'무선 마이크 수신기',
     desc:'무선 마이크의 전파를 받아 오디오 신호로 바꿔 주는 <b>수신기</b>. <b>XLR OUT</b>을 믹서 MIC 입력에 연결해요. 송신기와 <b>채널(주파수)이 같아야</b> 소리가 나와요. 출력 레벨은 <b>MIC</b>(기본)와 <b>LINE</b> 중 고르는데, LINE으로 두고 믹서 MIC 입력에 꽂으면 너무 커서 찌그러지기 쉬워요. 팬텀 전원은 필요 없어요.',
     ports:[P('out','XLR OUT','xlr','out')]},
@@ -1027,7 +1029,7 @@ rng(4,i=>inv('amp','기타 앰프 '+(i+1),'amp','AMP '+(i+1)));
 inv('bassamp','베이스 앰프','amp','BASS AMP');
 inv('dsnake','디지털 스네이크 16CH','snake','16CH 스테이지박스');
 rng(2,i=>{inv('wtx','무선 마이크 '+(i+1),'wl','무선 MIC '+(i+1));inv('wrx','무선 수신기 '+(i+1),'wl','수신기 '+(i+1));});
-const RFCH=rng(8,i=>`CH ${i+1} · ${(518.2+i*3.125).toFixed(3)} MHz`);
+const RFCH=rng(16,i=>`CH ${i+1} · ${(518.2+i*3.125).toFixed(3)} MHz`);
 const rfOpt=()=>RFCH.map((t,i)=>`<option value="${i+1}">${t}</option>`).join('');
 const BATT={full:'🔋 새 배터리',low:'🪫 배터리 부족',dead:'⛔ 배터리 방전'};
 rng(4,i=>inv('mainspk','메인 스피커 '+(i+1),'main','MAIN '+(i+1)));
@@ -1035,13 +1037,14 @@ rng(4,i=>inv('passpk','패시브 스피커 '+(i+1),'main','PASSIVE '+(i+1)));
 rng(2,i=>inv('pamp','파워앰프 '+(i+1),'pamp','P.AMP '+(i+1)));
 rng(8,i=>inv('monspk','모니터 스피커 '+(i+1),'mon','MON '+(i+1)));
 rng(16,i=>inv('p16','퍼스널 믹서 '+(i+1),'p16','P16-'+(i+1)));
+rng(12,i=>{inv('wpk','핀마이크 '+(i+1),'pin',`핀 ${i+1}·CH${i+3}`);INV[INV.length-1].ch=i+3;inv('wrx','무선 수신기 '+(i+3),'pin',`수신 ${i+3}·CH${i+3}`);INV[INV.length-1].ch=i+3;});
 'ABCDEFGHIJ'.split('').forEach(k=>{inv('c5f',`Cat5 스네이크 ${k} 암(F)`,'c5',`${k} 암(F)`);inv('c5m',`Cat5 스네이크 ${k} 수(M)`,'c5',`${k} 수(M)`);});
 TPL.mixer32.ports.push(P('aes','AES50 A','rj45','in'));
 const SNOUT_DEF=['mainL','mainR','aux1','aux2','aux3','aux4','aux5','aux6'];
 const invByName=n=>INV.find(i=>i.name===n);
 const MICT=[['mic58','보컬 다이내믹','58'],['mic57','악기 다이내믹','57'],['mic52','저음 다이내믹','52'],['ldc','대형 콘덴서','LDC'],['sdc','소형 콘덴서','SDC']];
 const GROUPS=[
-  ['mixer','🎛️ 믹서 (아날로그·디지털)','two'],['mic','🎤 마이크','box'],['wl','📡 무선 마이크 세트',''],['snake','🔌 디지털 스네이크','two'],['c5','🔗 Cat5 오디오 스네이크 (4CH · 10조)',''],['di','📦 다이렉트 박스 (DI)',''],['inst','🎸 악기',''],
+  ['mixer','🎛️ 믹서 (아날로그·디지털)','two'],['mic','🎤 마이크','box'],['wl','📡 무선 마이크 세트',''],['pin','🎙️ 무선 핀마이크 세트 (12)',''],['snake','🔌 디지털 스네이크','two'],['c5','🔗 Cat5 오디오 스네이크 (4CH · 10조)',''],['di','📦 다이렉트 박스 (DI)',''],['inst','🎸 악기',''],
   ['amp','📻 앰프',''],['main','🔊 메인 스피커',''],['pamp','⚡ 파워앰프','two'],['mon','🔉 모니터 스피커',''],['p16','🎧 퍼스널 믹서 (P-16)','']
 ];
 
@@ -1158,7 +1161,7 @@ function sig(uid,pid,ctx,dep){
       const td=t.startsWith('dev:')?S.devs[t.slice(4)]:null;
       const src=t.startsWith('vox')?t:td&&TD(td).kind==='amp'?'amp:'+td.uid:td?'dev:'+td.uid+':out':null;
       const line=d.props.lv==='line';
-      return {ok:true,lvl:spl-94+TD(tx).sens+(line?30:0),kind:line?'line':'mic',bal:true,path:[tName(t),tx.name+' (무선 CH'+d.props.ch+')',d.name],src,color:'dyn'};
+      return {ok:true,lvl:spl-94+TD(tx).sens+(line?30:0),kind:line?'line':'mic',bal:true,path:[tName(t),tx.name+' (무선 CH'+d.props.ch+')',d.name],src,color:TD(tx).color||'dyn'};
     }
     case 'di':{
       const u=up(uid,'in');if(!u)return {ok:false,why:d.name+' INPUT에 연결된 악기 없음',code:'noin'};
@@ -1479,7 +1482,7 @@ function place(id,x,y){
   const it=INV.find(i=>i.id===id);if(!it)return null;const T=TPL[it.tpl];
   const d={uid:id,tpl:it.tpl,name:it.name,x:Math.round(clamp(x,0,W-200)),y:Math.round(clamp(y,0,H-120)),props:defProps(T)};
   if(it.tpl==='synth')d.props.part=it.name.endsWith('2')?'arp':'pad';
-  if(it.tpl==='wtx'||it.tpl==='wrx')d.props.ch=+it.name.slice(-1)||1;
+  if(['wtx','wrx','wpk'].includes(it.tpl))d.props.ch=it.ch||+((it.name.match(/(\d+)$/)||[0,1])[1])||1;
   S.devs[id]=d;mountDev(d);renderInv();dirty();requestAnimationFrame(drawCables);return d;
 }
 function placeMic(tpl,x,y){
@@ -2489,6 +2492,7 @@ function anaSVG(n){
   return 'data:image/svg+xml;utf8,'+encodeURIComponent(s+'</svg>');
 }
 IMG.ana8=anaSVG(8);IMG.ana16=anaSVG(16);
+IMG.wpk='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 80"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a5058"/><stop offset="1" stop-color="#16181b"/></linearGradient></defs><line x1="58" y1="10" x2="58" y2="-2" stroke="#16181b" stroke-width="4" stroke-linecap="round"/><rect x="40" y="8" width="56" height="66" rx="7" fill="url(#b)" stroke="#5e6670"/><rect x="48" y="16" width="40" height="18" rx="2" fill="#0d1a24" stroke="#38515f"/><text x="68" y="28" font-size="8" text-anchor="middle" fill="#93c9e8" font-family="monospace">TX</text><rect x="48" y="40" width="16" height="8" rx="2" fill="#2b3036"/><text x="56" y="46.5" font-size="5" text-anchor="middle" fill="#d6dbe0" font-family="sans-serif">MUTE</text><circle cx="80" cy="44" r="3" fill="#5fd068"/><rect x="48" y="54" width="40" height="12" rx="2" fill="#20242a"/><path d="M78 10 C 98 -2, 118 30, 134 30" fill="none" stroke="#1b1d20" stroke-width="2.6"/><rect x="132" y="24" width="14" height="10" rx="5" fill="#2a2e33" stroke="#6b737d"/><circle cx="148" cy="29" r="4.5" fill="#3a3f46" stroke="#8a929c"/><rect x="134" y="34" width="10" height="16" rx="2" fill="#585f68" stroke="#8a929c"/><rect x="136" y="40" width="6" height="8" fill="#3a3f46"/></svg>`);
 IMG.wtx='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 70"><defs><radialGradient id="g" cx=".4" cy=".35"><stop offset="0" stop-color="#d9dde3"/><stop offset=".55" stop-color="#7d838c"/><stop offset="1" stop-color="#2c3036"/></radialGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset=".5" stop-color="#15171a"/><stop offset="1" stop-color="#2a2e34"/></linearGradient></defs><path d="M38 27 L140 31 Q148 35 140 39 L38 43 Z" fill="url(#b)"/><rect x="34" y="26" width="10" height="18" rx="2" fill="#1c1f23"/><circle cx="24" cy="35" r="20" fill="url(#g)"/><g stroke="#3a3f46" stroke-width="1.2"><line x1="8" y1="28" x2="40" y2="28"/><line x1="5" y1="35" x2="43" y2="35"/><line x1="8" y1="42" x2="40" y2="42"/><line x1="17" y1="17" x2="17" y2="53"/><line x1="24" y1="15" x2="24" y2="55"/><line x1="31" y1="17" x2="31" y2="53"/></g><circle cx="24" cy="35" r="20" fill="none" stroke="#2a2e34" stroke-width="2"/><rect x="70" y="30" width="22" height="10" rx="2" fill="#0d1a24" stroke="#38515f"/><text x="81" y="38" font-size="7" text-anchor="middle" fill="#7fd4ff" font-family="monospace">CH</text><circle cx="104" cy="35" r="2.5" fill="#5fd068"/></svg>`);
 IMG.wrx='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 80"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40454d"/><stop offset="1" stop-color="#191b1f"/></linearGradient></defs><line x1="22" y1="34" x2="10" y2="2" stroke="#16181b" stroke-width="5" stroke-linecap="round"/><line x1="148" y1="34" x2="160" y2="2" stroke="#16181b" stroke-width="5" stroke-linecap="round"/><rect x="6" y="30" width="158" height="44" rx="5" fill="url(#f)" stroke="#55606b"/><rect x="20" y="40" width="58" height="24" rx="3" fill="#0d1a24" stroke="#38515f"/><text x="25" y="50" font-size="8" fill="#93c9e8" font-family="monospace">RX</text><text x="25" y="60" font-size="7" fill="#93c9e8" font-family="monospace">UHF</text><g fill="#5fd068">${[0,1,2,3,4].map(i=>`<rect x="${88+i*6}" y="${58-i*4}" width="4" height="${4+i*4}" rx="1"/>`).join('')}</g><text x="88" y="68" font-size="6" fill="#9aa3ad" font-family="sans-serif">RF</text><circle cx="135" cy="52" r="9" fill="#2a2e34" stroke="#6b737d"/><line x1="135" y1="52" x2="135" y2="45" stroke="#e9ebee" stroke-width="2"/><circle cx="153" cy="52" r="3" fill="#5fd068"/></svg>`);
 IMG.pamp=(()=>{let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 70"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3f46"/><stop offset="1" stop-color="#16181b"/></linearGradient><radialGradient id="k" cx=".4" cy=".35"><stop offset="0" stop-color="#9aa0aa"/><stop offset="1" stop-color="#1b1d21"/></radialGradient></defs>';
@@ -2975,7 +2979,7 @@ const MODEL={mixer8:'아날로그 믹서 8CH',mixer16:'아날로그 믹서 16CH'
   mic58:'다이내믹 보컬 마이크 (SM58 타입)',mic57:'다이내믹 악기 마이크 (SM57 타입)',mic52:'다이내믹 저음 마이크 (Beta52 타입)',ldc:'대형 콘덴서 마이크',sdc:'소형 콘덴서 마이크',
   dip:'패시브 DI',dia:'액티브 DI',edrum:'전자드럼',synth:'신디사이저',agtr:'어쿠스틱 기타',egtr:'일렉 기타',bass:'베이스 기타',amp:'기타 앰프',bassamp:'베이스 앰프',
   mainspk:'액티브 메인 스피커',passpk:'패시브 스피커 (8Ω)',monspk:'액티브 모니터 스피커',pamp:'파워앰프 2CH',p16:'퍼스널 믹서 (P-16 타입)',
-  wtx:'무선 핸드헬드 마이크 (송신기)',wrx:'무선 마이크 수신기',dsnake:'디지털 스네이크 16IN/8OUT (AES50 스테이지박스)',c5f:'Cat5 아날로그 스네이크 4CH 암(F) — 콤보 입력',c5m:'Cat5 아날로그 스네이크 4CH 수(M) — XLR 출력'};
+  wtx:'무선 핸드헬드 마이크 (송신기)',wpk:'무선 핀마이크 (바디팩 송신기 + 라발리에)',wrx:'무선 마이크 수신기',dsnake:'디지털 스네이크 16IN/8OUT (AES50 스테이지박스)',c5f:'Cat5 아날로그 스네이크 4CH 암(F) — 콤보 입력',c5m:'Cat5 아날로그 스네이크 4CH 수(M) — XLR 출력'};
 const CATN=d=>{const T=TD(d);return {mixer:'믹서',mic:'마이크',wtx:'무선 마이크',wrx:'무선 마이크',snake:'디지털 스네이크',c5f:'Cat5 오디오 스네이크',c5m:'Cat5 오디오 스네이크',di:'DI 박스',inst:'악기',amp:'앰프',spk:T.role==='mon'?'모니터 스피커':'메인 스피커',pamp:'파워앰프',p16:'퍼스널 믹서'}[T.kind];};
 const CATORD=['믹서','디지털 스네이크','Cat5 오디오 스네이크','마이크','무선 마이크','DI 박스','악기','앰프','메인 스피커','파워앰프','모니터 스피커','퍼스널 믹서'];
 function bez(a,b){const sag=40+Math.min(240,Math.abs(b[0]-a[0])*0.22+Math.abs(b[1]-a[1])*0.12);const c1=[a[0],a[1]+sag],c2=[b[0],b[1]+sag];
@@ -3330,6 +3334,7 @@ const GUIDE=[
  {c:'🎤 소리를 받는 장비',it:[
   {tpl:'mic58',n:'다이내믹 마이크',r:'목소리·악기 소리를 전기 신호로 바꿔요. 튼튼하고 하울링에 강해 무대에서 가장 많이 써요.',k:'XLR OUT → 믹서 MIC',tip:'전원 필요 없음'},
   {tpl:'ldc',n:'콘덴서 마이크',r:'예민하고 섬세하게 담아요. 어쿠스틱 악기·합창·녹음용.',k:'XLR OUT → 믹서 MIC',tip:'+48V 팬텀 전원 필수'},
+  {tpl:'wpk',n:'무선 핀마이크 (바디팩)',r:'옷깃에 다는 작은 마이크와 허리에 차는 송신기. 손이 자유로워 강의·연극·진행에 써요. 무지향성이라 하울링에 약해요.',k:'핀마이크 → 바디팩 ⟶ (전파) ⟶ 수신기 XLR OUT → 믹서 MIC',tip:'턱 아래 15~20cm · 송·수신기 채널 같게 · 배터리'},
   {tpl:'wrx',n:'무선 마이크 세트',r:'마이크(송신기)가 소리를 전파로 보내고, 수신기가 받아서 믹서로 보내요. 선이 없어 움직이며 노래하는 보컬·진행자에게 좋아요.',k:'무선 마이크 ⟶ (전파) ⟶ 수신기 XLR OUT → 믹서 MIC',tip:'송·수신기 채널 같게 · 배터리 확인 · 채널은 세트마다 다르게'},
   {tpl:'dip',n:'DI 박스',r:'기타·베이스·신디의 1/4" 신호를 마이크처럼 XLR 밸런스 신호로 바꿔요.',k:'악기 → (TS) INPUT · XLR OUT → 믹서 · THRU → 앰프',tip:'액티브 DI는 +48V · 라인 악기는 PAD'}]},
  {c:'🎸 소리를 내는 장비',it:[
@@ -3481,6 +3486,10 @@ const QA=[
   a:'스테이지박스 입력은 랜선(AES50)을 타고 콘솔로 들어오는데, 콘솔이 그 채널을 <b>본체 입력(LOCAL)</b>으로 듣고 있으면 소리가 안 나요. 콘솔 <b>라우팅</b>에서 채널 입력 소스를 <b>AES50</b>으로 바꿔야 해요. 랜선 연결과 +48V(콘덴서)도 확인하세요.',
   s:['스테이지박스 AES50 ↔ 콘솔 AES50 단자가 Cat5e로 연결됐는지','콘솔 라우팅: 그 채널 묶음이 AES50 1–8 / 9–16인지','스테이지박스 IN 번호와 콘솔 채널 번호가 맞는지','콘덴서·액티브 DI는 그 콘솔 채널의 +48V'],
   sim:'32CH 디지털 콘솔의 「🔀 라우팅」 탭과 신호 진단 창을 보세요. 레슨 12에서 처음부터 연습할 수 있어요.',r:[]},
+ {c:'🔊 소리가 이상해요',q:'핀마이크(라발리에)가 하울링이 잘 나거나 소리가 작아요.',
+  a:'핀마이크는 입에서 멀리 떨어진 가슴에 달고, 대부분 <b>무지향성</b>이라 스피커 소리까지 함께 받아요. 그래서 게인을 많이 올려야 하고 하울링이 쉽게 나요. 위치와 무대 동선이 가장 중요해요.',
+  s:['턱 아래 15~20cm, 가슴 중앙에 달기 (옷에 쓸리지 않게)','말하는 방향 쪽 옷깃에 달기','메인·모니터 스피커 앞으로 걸어가지 않기','EQ로 저음을 정리하고, 울리는 주파수만 좁게 깎기','바디팩 MUTE·배터리·채널 확인'],
+  sim:'장비 창고 「🎙️ 무선 핀마이크 세트」의 핀마이크와 같은 CH 수신기를 짝으로 연결해 보세요.',r:[]},
  {c:'⚠️ 잘못 설치하기 쉬운 것',q:'RJ45 단자가 있는 Cat5 오디오 스네이크는 아무 랜 단자에나 꽂아도 되나요?',
   a:'아니요. 이 박스는 랜선을 <b>아날로그 오디오 선</b>으로 쓰는 것이라 <b>짝인 암(F)·수(M) 박스끼리만</b> 연결해요. 디지털 믹서의 AES50·ULTRANET 단자, 퍼스널 믹서, 인터넷 공유기·PoE 장비에 꽂으면 소리가 안 나고 장비가 손상될 수도 있어요. 채널 번호는 1:1(IN 1 → OUT 1)로 대응해요.',
   s:['암(F) 박스 = 무대 쪽 입력, 수(M) 박스 = 믹서 쪽 출력','두 박스의 RJ45끼리 Cat5e로 직접 연결','IN 번호와 OUT 번호를 똑같이 맞추기','공유기·스위치·PoE·디지털 오디오 단자에는 연결하지 않기'],
