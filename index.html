@@ -430,7 +430,10 @@ details.qa[open] summary{border-bottom:1px dashed #2c3240;color:#9fd8ff}
 .lk-dots{display:flex;gap:12px;height:18px;align-items:center}
 .lk-dots i{width:14px;height:14px;border-radius:50%;border:2px solid #4fc3f7;display:block;transition:.12s}
 .lk-dots i.on{background:#4fc3f7;box-shadow:0 0 10px #4fc3f7}
-#lkIn{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+#lkIn{position:absolute;left:0;top:0;opacity:0;width:160px;height:32px;border:0;padding:0;pointer-events:none;font-size:16px;caret-color:transparent;color:transparent;background:transparent}
+.lk-r{position:relative}
+.lk-kb{margin-top:10px;background:none;border:none;color:var(--dim,#9aa3ad);font-size:12.5px;text-decoration:underline;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.lk-kb{display:none}}
 .lk-msg{font-size:12.5px;color:#ff8a80;min-height:18px;text-align:center}
 .lk-msg.ok{color:#3ddc84}
 .lk-pad{display:grid;grid-template-columns:repeat(3,64px);gap:10px}
@@ -654,9 +657,10 @@ details.qa[open] summary{color:var(--text);border-bottom-color:#3b434d}
         <div class="lk-lock" id="lkIcon">🔒</div>
         <div class="lk-t">비밀번호를 입력하세요</div>
         <div class="lk-dots" id="lkDots"></div>
-        <input id="lkIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="비밀번호">
+        <input id="lkIn" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="8" aria-label="비밀번호">
         <div class="lk-msg" id="lkMsg">&nbsp;</div>
         <div class="lk-pad" id="lkPad"></div>
+        <button type="button" class="lk-kb" id="lkKb">⌨️ 휴대폰 키보드로 입력</button>
       </div>
     </div>
   </div>
@@ -821,19 +825,28 @@ const LOCK={on:true,len:4,tries:0,until:0};
   LOCK.len=PW.length;inp.maxLength=Math.max(PW.length,4);
   const dots=()=>{const n=Math.max(LOCK.len,inp.value.length);$('#lkDots').innerHTML=Array.from({length:n},(_,k)=>`<i class="${k<inp.value.length?'on':''}"></i>`).join('');};
   const msg=(t,ok)=>{const m=$('#lkMsg');m.innerHTML=t||'&nbsp;';m.classList.toggle('ok',!!ok);};
-  const focus=()=>{if(ov.classList.contains('show'))setTimeout(()=>inp.focus(),30);};
+  const TOUCH=matchMedia('(pointer:coarse)').matches;
+  const focus=force=>{if(!ov.classList.contains('show'))return;if(TOUCH&&!force)return;setTimeout(()=>inp.focus(),30);};
+  // 전각 숫자(０-９) 등도 일반 숫자로 바꾸고 숫자만 남김
+  const clean=v=>String(v||'').normalize('NFKC').replace(/\D/g,'');
   const unlock=()=>{LOCK.on=false;LOCK.tries=0;try{sessionStorage.setItem('sound-sim-unlock','1');}catch(e){}
     $('#lkIcon').textContent='🔓';msg('환영합니다! 음향 실습실을 열어요.',true);ov.classList.add('lk-out');
     setTimeout(()=>{ov.classList.remove('show','lk-out');$('#lkIcon').textContent='🔒';inp.value='';dots();msg('');try{drawCables();}catch(e){}},450);};
   const fail=()=>{LOCK.tries++;inp.value='';dots();const c=$('.lk-r');c.classList.remove('lk-shake');void c.offsetWidth;c.classList.add('lk-shake');
     if(LOCK.tries>=5){LOCK.until=Date.now()+30000;LOCK.tries=0;tick();}else msg(`비밀번호가 맞지 않아요. (${LOCK.tries}/5)`);};
   const tick=()=>{const r=Math.ceil((LOCK.until-Date.now())/1000);if(r>0){msg(`5번 틀렸어요. ${r}초 뒤에 다시 입력하세요.`);setTimeout(tick,500);}else if(LOCK.until){LOCK.until=0;msg('');}};
-  const submit=()=>{if(Date.now()<LOCK.until)return;const v=inp.value;if(!v){msg('비밀번호를 입력하세요.');return;}if(v===PW)unlock();else fail();};
+  const submit=()=>{if(Date.now()<LOCK.until)return;const v=clean(inp.value);if(!v){msg('비밀번호를 입력하세요.');return;}if(v===PW)unlock();else fail();};
   const press=k=>{if(Date.now()<LOCK.until)return;if(k==='del')inp.value=inp.value.slice(0,-1);else if(k==='ok'){submit();return;}else if(inp.value.length<inp.maxLength)inp.value+=k;
-    dots();if(inp.value.length===LOCK.len&&k!=='del')setTimeout(submit,120);};
+    dots();clearTimeout(subT);if(inp.value.length===LOCK.len&&k!=='del')subT=setTimeout(submit,120);};
   $('#lkPad').innerHTML=['1','2','3','4','5','6','7','8','9','del','0','ok'].map(k=>`<button data-k="${k}" class="${k==='ok'?'lk-ok':''}">${k==='del'?'⌫':k==='ok'?'확인':k}</button>`).join('');
   $('#lkPad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){press(b.dataset.k);focus();}});
-  inp.addEventListener('input',()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,inp.maxLength);dots();if(inp.value.length===LOCK.len)setTimeout(submit,120);});
+  let subT=0;
+  const toEnd=()=>{try{const n=inp.value.length;inp.setSelectionRange(n,n);}catch(e){}};
+  inp.addEventListener('focus',()=>setTimeout(toEnd,0));inp.addEventListener('beforeinput',toEnd);
+  const onInput=()=>{const c=clean(inp.value).slice(0,inp.maxLength);if(c!==inp.value)inp.value=c;toEnd();dots();clearTimeout(subT);if(c.length===LOCK.len)subT=setTimeout(submit,250);};
+  inp.addEventListener('input',onInput);inp.addEventListener('compositionend',onInput);
+  $('#lkKb').addEventListener('click',()=>{inp.focus();});
+  $('#lkDots').addEventListener('click',()=>focus(true));
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit();}});
   $('.lk-r').addEventListener('click',e=>{if(!e.target.closest('input,button'))focus();});
   // 잠금 중에는 다른 단축키가 동작하지 않게
