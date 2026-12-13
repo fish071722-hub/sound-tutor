@@ -7,8 +7,11 @@
 - **사용법 영상 (MP4, 1분 45초):** https://fish071722-hub.github.io/sound-tutor/download/usage-video.mp4
 - **사용설명서 (PDF):** https://fish071722-hub.github.io/sound-tutor/download/manual.pdf
 
+## 튜터 음성 안내
+레슨의 각 단계마다 여성 음성(ElevenLabs)이 설명과 하는 법을 읽어줘요. 단계 카드의 🔊 듣기/⏸ 멈춤 버튼과 「자동 읽기」 체크로 조절해요.
+
 ## 오프라인으로 쓰기
-ZIP을 풀고 `index.html`을 더블클릭하면 브라우저(크롬·엣지 권장)에서 열려요. 설치가 필요 없어요.
+ZIP을 풀고 `index.html`을 더블클릭하면 (튜터 음성 안내는 같은 폴더의 `audio` 폴더가 있어야 나와요) 브라우저(크롬·엣지 권장)에서 열려요. 설치가 필요 없어요.
 
 ## 입장 비밀번호 바꾸기
 `index.html` 맨 위의 `window.APP_PASSWORD = '0717';`에서 따옴표 안 숫자(4~12자리)만 바꿔 저장하세요.

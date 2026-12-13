@@ -325,6 +325,7 @@ canvas{display:block;background:#07131c;border:1px solid #1c3a4c;border-radius:6
 .stepc{background:#1e232d;border:1px solid #2f3646;border-radius:10px;padding:11px 12px}
 .sn{font-size:10.5px;color:#7fd4ff;font-weight:800;letter-spacing:1px}
 .stepc h4{margin:2px 0 6px;font-size:14.5px}.sx{color:#d8dde8}
+.tvoice{display:flex;align-items:center;gap:8px;margin:4px 0 2px}.tvoice button{font-size:11.5px;padding:3px 10px;border-radius:12px}.tvoice label{font-size:11px;color:#9aa3ad;display:flex;align-items:center;gap:4px;cursor:pointer}.tvoice.off{display:none}
 .how{background:#14233a;border:1px solid #24466b;border-radius:8px;padding:8px 10px;margin-top:9px;color:#cfe8ff}
 .stat{margin-top:9px;font-weight:700;font-size:12.5px}.stat.ok{color:#3ddc84}.stat.wait{color:#ffb300}
 .tnav{display:flex;gap:6px;margin-top:10px}.tnav .nx{margin-left:auto}
@@ -3539,19 +3540,41 @@ function qaHTML(){
 
 let TUT={open:false,min:false,tab:'lessons',L:-1,step:0,done:{},pass:{},pos:null};
 try{Object.assign(TUT,JSON.parse(localStorage.getItem('sound-sim-tut')||'{}'));TUT.open=!!TUT.open;}catch(e){}
-const tutSave=()=>{try{localStorage.setItem('sound-sim-tut',JSON.stringify({done:TUT.done,pass:TUT.pass,L:TUT.L,step:TUT.step,pos:TUT.pos,tab:TUT.tab,open:TUT.open,min:TUT.min}));}catch(e){}};
+const tutSave=()=>{try{localStorage.setItem('sound-sim-tut',JSON.stringify({done:TUT.done,pass:TUT.pass,L:TUT.L,step:TUT.step,pos:TUT.pos,tab:TUT.tab,open:TUT.open,min:TUT.min,voice:TUT.voice}));}catch(e){}};
 const safe=f=>{try{return !!f();}catch(e){return false;}};
-function tutOpen(v){TUT.open=v;$('#tut').classList.toggle('hidden',!v);$('#btnTut').classList.toggle('on',v);if(v)tutRender();else clearHL();tutSave();}
+function tutOpen(v){TUT.open=v;$('#tut').classList.toggle('hidden',!v);$('#btnTut').classList.toggle('on',v);if(v)tutRender();else{clearHL();tvStop();}tutSave();}
 function tutPlace(){const el=$('#tut');if(TUT.pos){el.style.left=TUT.pos[0]+'px';el.style.top=TUT.pos[1]+'px';el.style.bottom='auto';}el.classList.toggle('min',!!TUT.min);}
 function tutRender(){
   $('#tut').querySelectorAll('[data-tt]').forEach(b=>b.classList.toggle('on',b.dataset.tt===TUT.tab));
   const b=$('#tutBody');TUT.last=null;
+  if(TUT.tab!=='lessons')tvStop();
   if(TUT.tab==='guide'){b.innerHTML=guideHTML();clearHL();return;}
   if(TUT.tab==='proc'){b.innerHTML=procHTML();clearHL();return;}
   if(TUT.tab==='qa'){b.innerHTML=qaHTML();clearHL();const k=$('#qaKw');if(k){k.oninput=()=>{TUT.qkw=k.value;const pos=k.selectionStart;tutRender();const k2=$('#qaKw');k2.focus();k2.setSelectionRange(pos,pos);};}
     b.querySelectorAll('details.qa').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)TUT.qopen=+d.dataset.qi;}));return;}
-  if(TUT.L<0||!LESSONS[TUT.L]){b.innerHTML=lessonListHTML();clearHL();return;}
-  b.innerHTML=stepHTML();tutTick(true);
+  if(TUT.L<0||!LESSONS[TUT.L]){b.innerHTML=lessonListHTML();clearHL();tvStop();return;}
+  b.innerHTML=stepHTML();tutTick(true);tutVoice();
+}
+/* ---------- 튜터 음성 안내 (ElevenLabs 여성 음성, audio/레슨_단계.mp3) ---------- */
+const TV={a:new Audio(),key:null,ok:true,duck:null};
+TV.a.preload='auto';
+function tvUI(){const p=$('#tvPlay');if(p)p.textContent=TV.a.paused?'🔊 듣기':'⏸ 멈춤';}
+function tvDuck(on){if(!A.master||!A.ctx)return;const v=+$('#vol').value;A.master.gain.setTargetAtTime(on?v*0.35:v,A.ctx.currentTime,.15);}
+TV.a.addEventListener('play',()=>{tvUI();tvDuck(true);});
+TV.a.addEventListener('pause',()=>{tvUI();tvDuck(false);});
+TV.a.addEventListener('ended',()=>{tvUI();tvDuck(false);});
+TV.a.addEventListener('error',()=>{const b=$('#tvBar');if(b&&TV.key)b.classList.add('off');tvDuck(false);});
+function tvStop(){try{TV.a.pause();}catch(e){}TV.key=null;}
+function tvPlay(){TV.a.currentTime=0;const p=TV.a.play();if(p&&p.catch)p.catch(()=>tvUI());}
+function tutVoice(){
+  const L=LESSONS[TUT.L];if(!L||!TUT.open||TUT.tab!=='lessons'){tvStop();return;}
+  const key=`${L.id}_${TUT.step+1}`;
+  const pb=$('#tvPlay'),cb=$('#tvAuto');
+  if(pb)pb.onclick=()=>{if(TV.key!==key){TV.key=key;TV.a.src=`audio/${key}.mp3`;}if(TV.a.paused)tvPlay();else TV.a.pause();};
+  if(cb)cb.onchange=()=>{TUT.voice=cb.checked;tutSave();if(!cb.checked)TV.a.pause();else if(TV.a.paused)tvPlay();};
+  if(TV.key===key){tvUI();return;}
+  try{TV.a.pause();}catch(e){}TV.key=key;TV.a.src=`audio/${key}.mp3`;
+  if(TUT.voice!==false)tvPlay();else tvUI();
 }
 function lessonListHTML(){
   const n=LESSONS.filter(l=>TUT.done[l.id]).length;
@@ -3565,7 +3588,7 @@ function stepHTML(){
   return `<div class="lhead"><button data-tback>◀ 레슨 목록</button><span class="lvl">${L.lv}</span></div>
     <div class="ltitle">${TUT.L+1}. ${L.t}</div>
     <div class="dots">${L.steps.map((s,i)=>`<span class="dot${i===TUT.step?' cur':''}${(TUT.pass[L.id]||[])[i]?' ok':''}" data-goto="${i}" title="${s.t}">${i+1}</span>`).join('')}</div>
-    <div class="stepc"><div class="sn">STEP ${TUT.step+1} / ${n}</div><h4>${st.t}</h4><div class="sx">${st.x}</div>
+    <div class="stepc"><div class="sn">STEP ${TUT.step+1} / ${n}</div><div class="tvoice" id="tvBar"><button id="tvPlay" title="이 단계 설명을 음성으로 들어요">🔊 듣기</button><label title="단계가 바뀌면 자동으로 읽어줘요"><input type="checkbox" id="tvAuto"${TUT.voice===false?'':' checked'}> 자동 읽기</label></div><h4>${st.t}</h4><div class="sx">${st.x}</div>
       <div class="how">👉 <b>이렇게 해보세요</b><br>${st.how}</div>
       <div class="stat wait" id="tutStat">⏳ 진행 중… 위 내용대로 연결·조작해 보세요.</div></div>
     <div class="tnav"><button data-tprev ${TUT.step?'':'disabled'}>◀ 이전</button>${TUT.L===0&&TUT.step===0?'<button data-treset title="무대를 비우고 처음부터">무대 비우기</button>':''}<button class="nx" id="tutNext" data-tnext>다음 ▶</button></div>`;
