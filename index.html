@@ -1629,6 +1629,12 @@ details.chk-tut .prog i{display:block;height:100%;background:#6ee7b7}
 .tut{max-height:calc(100vh - var(--toph,86px) - 24px)}
 #gmPanel,#rhPanel{top:calc(var(--toph,86px) + 10px)}
 #rhPanel{max-height:calc(100vh - var(--toph,86px) - 24px)}
+
+/* 초기 화면 하단 — 제작자·문의·후원 잘 보이게 */
+#lockOv .lk-foot{font-size:15px;color:#c9d1da;font-weight:600;letter-spacing:.2px}
+#lockOv .lk-credit{font-size:17px;gap:30px;margin-top:10px;color:#e6ebf0;font-weight:700}
+#lockOv .lk-credit b{color:#fff;font-weight:800}
+#lockOv .lk-credit a{color:#ffd54f;font-weight:800}
 </style>
 </head>
 <body>
@@ -1848,6 +1854,7 @@ const LOCK={on:true};
   const $=q=>document.querySelector(q),ov=$('#lockOv');
   if(!ov)return;
   const enter=()=>{if(!LOCK.on)return;LOCK.on=false;ov.classList.add('lk-out');
+    try{if(window.autoSoundOn)window.autoSoundOn();}catch(e){}
     setTimeout(()=>{ov.classList.remove('show','lk-out');try{drawCables();}catch(e){}},420);
     try{sessionStorage.setItem('sound-sim-seen','1');}catch(e){}};
   const btn=$('#lkEnter');if(btn)btn.addEventListener('click',enter);
@@ -3680,7 +3687,12 @@ function setZoom(z,cx,cy){
   S.zoom=z;world.style.transform=`scale(${z})`;sizer.style.width=W*z+'px';sizer.style.height=H*z+'px';
   wrap.scrollLeft=wx*z-cx;wrap.scrollTop=wy*z-cy;$('#zReset').textContent=Math.round(z*100)+'%';drawCables();
 }
-$('#snd').onclick=audioToggle;
+$('#snd').onclick=()=>{A.userSet=true;audioToggle();};
+/* 🔊 앱 시작부터 소리 켜기 — 브라우저 정책상 첫 클릭/키 입력 때 켜져요 (사용자가 직접 끈 뒤엔 다시 켜지 않음) */
+window.autoSoundOn=()=>{try{if(!A.on&&!A.userSet)audioToggle();}catch(e){}};
+(()=>{const once=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('#snd'))return;
+  ['pointerdown','keydown'].forEach(t=>removeEventListener(t,once,true));window.autoSoundOn();};
+  ['pointerdown','keydown'].forEach(t=>addEventListener(t,once,true));})();
 function setSide(open){$('#app').classList.toggle('side-closed',!open);try{localStorage.setItem('sound-sim-side',open?'1':'0');}catch(e){}setTimeout(drawCables,220);}
 let UIZ=1;try{UIZ=+localStorage.getItem('sound-sim-fz')||1;}catch(e){}
 function setUIZ(v){UIZ=clamp(Math.round(v*10)/10,.8,1.6);document.documentElement.style.setProperty('--uiz',UIZ);$('#fzVal').textContent=Math.round(UIZ*100)+'%';try{localStorage.setItem('sound-sim-fz',UIZ);}catch(e){}setTimeout(drawCables,250);}
@@ -6249,11 +6261,25 @@ function setHL(sels){
   clearHL();
   for(const s of sels||[]){if(!s)continue;document.querySelectorAll(s).forEach(e=>{e.classList.add('tut-hl');HL.push(e);const dt=e.closest('details');if(dt&&!dt.open){dt.open=true;}});}
 }
+/* 🔔 띵동 — 레슨 단계 완료 효과음 (시뮬레이터 소리 켜짐과 무관하게 재생) */
+let DING_CTX=null;
+function ding(big){
+  try{
+    if(!DING_CTX)DING_CTX=new (window.AudioContext||window.webkitAudioContext)();
+    const c=DING_CTX;if(c.state==='suspended')c.resume();
+    const notes=big?[[1318.5,0],[1046.5,.16],[1568,.32]]:[[1318.5,0],[1046.5,.17]]; // 띵(E6)·동(C6)(·G6)
+    const out=c.createGain();out.gain.value=.22;out.connect(c.destination);
+    notes.forEach(([f,t])=>{const t0=c.currentTime+t+.01;
+      [[1,1],[2.76,.18],[5.4,.06]].forEach(([mul,amp])=>{const o=c.createOscillator(),g=c.createGain();
+        o.type='sine';o.frequency.value=f*mul;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(amp,t0+.006);
+        g.gain.exponentialRampToValueAtTime(.0001,t0+(mul===1?1.1:.35));o.connect(g);g.connect(out);o.start(t0);o.stop(t0+1.2);});});
+  }catch(e){}
+}
 function tutTick(force){
   if(!TUT.open||TUT.tab!=='lessons'||TUT.L<0){return;}
   const L=LESSONS[TUT.L];if(!L)return;const st=L.steps[TUT.step];if(!st)return;
   const ok=safe(st.ok);TUT.pass[L.id]=TUT.pass[L.id]||[];
-  if(ok&&!TUT.pass[L.id][TUT.step]){TUT.pass[L.id][TUT.step]=true;tutSave();const d=$('#tutBody').querySelector(`.dot[data-goto="${TUT.step}"]`);if(d)d.classList.add('ok');}
+  if(ok&&!TUT.pass[L.id][TUT.step]){TUT.pass[L.id][TUT.step]=true;tutSave();ding(TUT.step===L.steps.length-1);const d=$('#tutBody').querySelector(`.dot[data-goto="${TUT.step}"]`);if(d)d.classList.add('ok');}
   const passed=!!TUT.pass[L.id][TUT.step],last=TUT.step===L.steps.length-1;
   if(force||TUT.last!==ok+'|'+passed){
     TUT.last=ok+'|'+passed;const s=$('#tutStat'),nx=$('#tutNext');if(!s)return;
@@ -6553,7 +6579,13 @@ const TB_CASES=[
      tx.props.target='vox0';tx.props.ch=5;tx.props.batt='dead';rx.props.ch=1;
      connect({uid:rx.uid,pid:'out'},{uid:mx.uid,pid:'in1'},'xlr',true);connect({uid:mx.uid,pid:'mainL'},{uid:sp.uid,pid:'in'},'xlr',true);
      mx.props.mix.ch[0].gain=32;mx.props.mix.ch[0].fader=0;try{arrange('flow');}catch(e){}dirty();},
-   check:()=>{const tx=devList('wtx')[0],rx=devList('wrx')[0];return !!tx&&!!rx&&tx.props.power&&rx.props.power&&tx.props.batt!=='dead'&&tx.props.ch===rx.props.ch;}}
+   check:()=>{const tx=devList('wtx')[0],rx=devList('wrx')[0];return !!tx&&!!rx&&tx.props.power&&rx.props.power&&tx.props.batt!=='dead'&&tx.props.ch===rx.props.ch;}},
+  {id:'howl',t:'7. 「삐—」 하울링이 계속 울려요!',lv:'중급',
+   sym:'예배·공연 중 보컬 마이크 쪽에서 날카로운 「삐—」 소리(하울링·피드백)가 끊이지 않고 울립니다. 스피커 소리가 마이크로 다시 들어가 계속 증폭되는 현상이에요.',
+   hint:'<b>현장 대처 순서</b><br>① <b>급할 땐 먼저</b> 해당 마이크 채널(또는 메인) 페이더를 살짝 내려 소리부터 멈춰요.<br>② 마이크가 스피커(특히 모니터)를 향하지 않게 하고, 메인 스피커 앞으로 나가지 않게 해요.<br>③ 채널 게인이 너무 높지 않은지 확인해요.<br>④ 그래도 남으면 <b>믹서를 더블클릭 → 「📊 GEQ · 하울링」 탭</b>에서 RTA에 <b>붉게 치솟는 주파수</b>를 찾아 그 GEQ 슬라이더를 <b>-6dB 이하</b>로 내려요. (→ 이 미션의 해결 조건)',
+   setup:()=>{loadExample('digital',1);dirty();TB.howlScore=HOWL.score;
+     setTimeout(()=>{const m=devList('mixer')[0];if(m&&TB.act&&TB.act.id==='howl')startHowl(m).then(()=>{TB.howlIdx=HOWL.idx;});},600);},
+   check:()=>{if(HOWL.score>(TB.howlScore||0))return true;const m=devList('mixer')[0];return !!m&&TB.howlIdx>=0&&!!m.props.mix.geqOn&&(m.props.mix.geq[TB.howlIdx]||0)<=-6;}}
 ];
 const TB={act:null,t0:0,hint:false,solved:new Set()};
 function startTB(id){
@@ -6563,7 +6595,7 @@ function startTB(id){
   c.setup();renderTB();
   toast('🔧 고장 진단 시작! 증상을 읽고 실제 무대/콘솔에서 원인을 해결해 보세요.','warn');
 }
-function stopTB(){TB.act=null;$('#tbPanel').classList.remove('show');}
+function stopTB(){if(TB.act&&TB.act.id==='howl'&&HOWL.on)stopHowl();TB.howlIdx=-1;TB.act=null;$('#tbPanel').classList.remove('show');}
 function renderTB(){
   const p=$('#tbPanel');if(!TB.act){p.classList.remove('show');return;}
   const sec=Math.floor((Date.now()-TB.t0)/1000);
@@ -6663,7 +6695,7 @@ function renderLab(){
     $('#earAB').onclick=earToggleAB;
     $('#earStopBtn').onclick=()=>{earStop();renderLab();};
   }else if(LAB.tab==='tb'){
-    body.appendChild(div('panel',`<h4>🔧 고장 진단(트러블슈팅) 챌린지 · 해결 ${TB.solved.size} / ${TB_CASES.length}</h4><div class="inf2">실제 예배·공연 현장에서 가장 자주 발생하는 <b>음향 사고 6가지</b>를 재현했습니다. 시나리오를 시작하면 고장 난 무대가 열리고, 직접 원인을 찾아 고치면 자동으로 완료됩니다!</div>`));
+    body.appendChild(div('panel',`<h4>🔧 고장 진단(트러블슈팅) 챌린지 · 해결 ${TB.solved.size} / ${TB_CASES.length}</h4><div class="inf2">실제 예배·공연 현장에서 가장 자주 발생하는 <b>음향 사고 ${TB_CASES.length}가지</b>를 재현했습니다. 시나리오를 시작하면 고장 난 무대가 열리고, 직접 원인을 찾아 고치면 자동으로 완료됩니다!</div>`));
     const g=div('tb-grid');
     TB_CASES.forEach(c=>{
       const card=div('tb-card');
