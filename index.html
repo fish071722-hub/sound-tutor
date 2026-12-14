@@ -122,7 +122,7 @@ input,select{font:inherit;color:var(--text);background:#11141a;border:1px solid 
 #cables .cb .o{stroke:#000;stroke-width:8;opacity:.5;pointer-events:stroke;cursor:pointer}
 #cables .cb .m{stroke-width:4;pointer-events:stroke;cursor:pointer}
 #cables .cb .f{stroke:#fff;stroke-width:2;stroke-dasharray:2 14;opacity:0}
-#cables .cb.live .f{opacity:.8;animation:flow .9s linear infinite}
+#cables .cb.live .f{opacity:.8;animation:flow .9s steps(8) infinite}/* ⚡ 매 프레임 대신 초당 약 9번만 다시 그려요 (케이블이 많을 때 버벅임 방지) */
 #cables .cb.sel .o{stroke:#fff;opacity:.95;stroke-width:10}
 #cables .cb:hover .o{stroke:#fff;opacity:.5}
 #tmp{stroke-width:3;stroke-dasharray:6 6;fill:none;opacity:.9}
@@ -4030,7 +4030,7 @@ function ensureMx(d){
   m.main.channelCount=2;m.main.channelCountMode='explicit';
   if(!T.analog){
     m.geq=GEQ_F.map(f=>bq('peaking',f,4.3,0));
-    let cur=m.mainIn;m.geq.forEach(flt=>{cur.connect(flt);cur=flt;});cur.connect(m.main);
+    m.mainIn.connect(m.main);m.gsig=''.padEnd(GEQ_F.length,'0');
     m.fx=rng(2,()=>mkFx(m));
   }else{m.mainIn.connect(m.main);}
   m.main.connect(m.split);m.split.connect(m.mainL,0);m.split.connect(m.mainR,1);
@@ -4084,10 +4084,22 @@ function buildStrip(m,key,fl){
   n.comp=c.createDynamicsCompressor();n.mk=c.createGain();n.fad=c.createGain();n.pan=c.createStereoPanner();n.pfl=c.createGain();n.pfl.gain.value=0;
   n.sends=m.aux.map(a=>{const g=c.createGain();g.gain.value=0;g.connect(a);return g;});
   const chain=[n.inG,n.pol,n.sh,n.hiz,n.col,n.hpf,...n.eq,n.comp,n.mk,n.fad,n.pan];
-  n.src.connect(n.inG);for(let i=0;i<chain.length-1;i++)chain[i].connect(chain[i+1]);n.pan.connect(m.mainIn||m.main);
-  n.sends.forEach(g=>n.mk.connect(g));n.mk.connect(n.pfl);n.pfl.connect(m.pfl);
+  // ⚡ 성능: 쓰지 않는 프로세서(0dB EQ·꺼진 컴프·HPF·0인 AUX 센드)는 신호 경로에서 빼 둬요 → wireStrip()
+  n.src.connect(n.inG);n.wsig=null;n.ssig='';n.mk.connect(n.fad);n.fad.connect(n.pan);n.pan.connect(m.mainIn||m.main);
+  n.mk.connect(n.pfl);n.pfl.connect(m.pfl);
   if(fl.hum){n.humG=c.createGain();n.humG.gain.value=.05;A.hum.connect(n.humG);n.humG.connect(n.inG);}
   n.all=[...chain,n.pfl,...n.sends];return n;
+}
+function wireStrip(n,F){
+  const sig=[F.pol,F.hiz,F.col,F.hpf,...F.eq,F.comp].map(x=>x?1:0).join('');
+  if(n.wsig!==sig){
+    [n.inG,n.pol,n.sh,n.hiz,n.col,n.hpf,...n.eq,n.comp].forEach(x=>{try{x.disconnect();}catch(e){}});
+    const ch=[n.inG];if(F.pol)ch.push(n.pol);ch.push(n.sh);if(F.hiz)ch.push(n.hiz);if(F.col)ch.push(n.col);if(F.hpf)ch.push(n.hpf);
+    n.eq.forEach((f,k)=>{if(F.eq[k])ch.push(f);});if(F.comp)ch.push(n.comp);ch.push(n.mk);
+    for(let i=0;i<ch.length-1;i++)ch[i].connect(ch[i+1]);n.wsig=sig;
+  }
+  const ss=F.sends.map(x=>x?1:0).join('');
+  if(n.ssig!==ss){n.sends.forEach((g,k)=>{const was=n.ssig[k]==='1';if(F.sends[k]&&!was)n.mk.connect(g);else if(!F.sends[k]&&was){try{n.mk.disconnect(g);}catch(e){}}});n.ssig=ss;}
 }
 function killStrip(n){try{n.src.disconnect(n.inG);}catch(e){}if(n.humG){try{A.hum.disconnect(n.humG);}catch(e){}n.humG.disconnect();}n.all.forEach(x=>{try{x.disconnect();}catch(e){}});}
 function syncMixer(d){
@@ -4110,9 +4122,17 @@ function syncMixer(d){
     sp(n.fad.gain,ch.mute?0:alin(ch.fader));sp(n.pan.pan,ch.pan);
     n.sends.forEach((g,k)=>sp(g.gain,ch.mute?0:alin(ch.sends[k])*(M.aux[k].pre?1:alin(ch.fader))));
     sp(n.pfl.gain,ch.solo?1:0);
+    const colOn=!!((COLOR[fl.color]||[])[3]);
+    wireStrip(n,{pol:!!ch.pol,hiz:fl.hiz,col:colOn,hpf:!!ch.hpf,eq:b.map(x=>on&&Math.abs(x.g||0)>0.05),comp:cp,
+      sends:n.sends.map((g,k)=>!ch.mute&&alin(ch.sends[k])>1e-4)});
   });
   sp(m.main.gain,M.main.mute?0:alin(M.main.fader));
-  if(m.geq&&M.geq){const on=!!M.geqOn;m.geq.forEach((flt,k)=>sp(flt.gain,on?(M.geq[k]||0):0));}
+  if(m.geq&&M.geq){const on=!!M.geqOn;m.geq.forEach((flt,k)=>sp(flt.gain,on?(M.geq[k]||0):0));
+    // ⚡ 성능: 0dB인 GEQ 밴드는 경로에서 빼요 (31밴드 × 스테레오가 항상 돌던 것)
+    const act=m.geq.map((f,k)=>on&&Math.abs(M.geq[k]||0)>0.05),sig=act.map(x=>x?1:0).join('');
+    if(m.gsig!==sig){try{m.mainIn.disconnect();}catch(e){}m.geq.forEach(f=>{try{f.disconnect();}catch(e){}});
+      let cur=m.mainIn;m.geq.forEach((f,k)=>{if(act[k]){cur.connect(f);cur=f;}});cur.connect(m.main);m.gsig=sig;}
+  }
   checkHowlSolved(d);
   M.aux.forEach((b,k)=>sp(m.aux[k].gain,b.mute?0:alin(b.fader)));
   if(m.fx&&M.fx)M.fx.forEach((f,j)=>{const x=m.fx[j];if(!x)return;const k=fxBus(f);
