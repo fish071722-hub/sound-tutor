@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<!-- 홍집사의 음향튜터 © 홍성선 (RF Musiclab). 무단 복제·재배포를 금합니다. Contact: fish071721@gmail.com -->
+<!-- 홍집사의 음향튜터 © 홍성선. 무단 복제·재배포를 금합니다. Contact: fish071721@gmail.com -->
 <script>
   /* =========================================================
      ⚙️ 앱 설정 — 아래 값만 고치면 됩니다
@@ -16,7 +16,7 @@
   // 🌐 제작자·후원 정보를 내 서버에서 불러오려면 JSON 주소를 넣으세요. 비우면 아래 기본값을 씁니다.
   window.CONFIG_URL = 'https://sound-tutor-config.fish071722.workers.dev/';
   // 👤 제작자·문의(서버 설정이 없을 때 쓰는 기본값)
-  window.APP_CREATOR = '홍성선 (RF Musiclab)';
+  window.APP_CREATOR = '홍성선';
   window.APP_EMAIL   = 'fish071721@gmail.com';
   // ☕ 후원 링크 — url에 토스·카카오페이 송금 링크 등을 넣으면 후원 버튼에 나타나요 (비워 두면 숨김)
   // 🔘 후원 버튼 켜기/끄기 — false면 후원 버튼·팝업이 모두 숨겨져요 (1년 후원 합계가 1천만 원에 가까워지면 끄세요)
@@ -1650,7 +1650,7 @@ details.chk-tut .prog i{display:block;height:100%;background:#6ee7b7}
       </div>
     </div>
   </div>
-  <div class="lk-foot">음향 장비 연결·조절 실습실<div class="lk-credit"><span>제작 <b class="jsCreator">홍성선 (RF Musiclab)</b></span><span>사용 문의 <a class="jsEmail" href="mailto:fish071721@gmail.com">fish071721@gmail.com</a></span><span><a href="#" id="lkDonate">☕ 후원하기</a></span></div></div>
+  <div class="lk-foot">음향 장비 연결·조절 실습실<div class="lk-credit"><span>제작 <b class="jsCreator">홍성선</b></span><span>사용 문의 <a class="jsEmail" href="mailto:fish071721@gmail.com">fish071721@gmail.com</a></span><span><a href="#" id="lkDonate">☕ 후원하기</a></span></div></div>
 </div>
 <div id="app">
   <div id="top">
@@ -6722,7 +6722,7 @@ function donateOpen(){
   ov.innerHTML=`<div class="donbox"><button class="donx" aria-label="닫기">✕</button><div class="donic">☕</div><h2>홍집사의 음향튜터를 응원해 주세요</h2>
     <p>이 앱은 누구나 <b>무료</b>로 쓸 수 있어요. 수업이나 교회·공연 음향에 도움이 되셨다면 커피 한 잔 값으로 응원해 주세요.<br>보내 주신 응원은 앱을 계속 다듬고 운영하는 데 큰 힘이 돼요.<br><span style="font-size:12px;opacity:.75">후원은 자유이며, 후원하지 않아도 모든 기능을 똑같이 쓸 수 있어요. 학생 여러분은 부담 갖지 마세요 🙂</span></p>
     ${L.length?`<div class="donbtns">${L.map(x=>`<a class="donbtn" href="${x.url}" target="_blank" rel="noopener">${x.label}</a>`).join('')}</div>`+((INFO.donateQr!==''&&L.some(x=>/kakaopay/.test(x.url)))?`<div class="donqr"><img src="${INFO.donateQr||DON_QR}" alt="카카오페이 후원 QR"><span><b>PC로 보고 계신가요?</b><br>휴대폰 카메라로 QR을 찍으면<br>카카오페이로 바로 후원할 수 있어요.</span></div>`:''):'<p class="donsoon">후원 창구를 준비하고 있어요. 감사 인사는 아래 메일로 보내 주세요 🙏</p>'}
-    <div class="donfoot">제작 <b>${INFO.creator||'홍성선 (RF Musiclab)'}</b> · 문의 <a href="mailto:${INFO.email||'fish071721@gmail.com'}">${INFO.email||'fish071721@gmail.com'}</a></div></div>`;
+    <div class="donfoot">제작 <b>${INFO.creator||'홍성선'}</b> · 문의 <a href="mailto:${INFO.email||'fish071721@gmail.com'}">${INFO.email||'fish071721@gmail.com'}</a></div></div>`;
   ov.querySelector('.donx').onclick=()=>ov.classList.remove('show');ov.classList.add('show');
 }
 document.getElementById('btnDonate').onclick=donateOpen;
@@ -6735,7 +6735,7 @@ document.getElementById('lkDonate').onclick=e=>{e.preventDefault();donateOpen();
 (function(){
   'use strict';
   window.APP_INFO = {
-    creator: window.APP_CREATOR || '홍성선 (RF Musiclab)',
+    creator: window.APP_CREATOR || '홍성선',
     email:   window.APP_EMAIL   || 'fish071721@gmail.com',
     officialUrl: window.OFFICIAL_URL || '',
     donateLinks: window.DONATE_LINKS || [],
