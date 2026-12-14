@@ -2164,11 +2164,13 @@ const pName=(uid,pid)=>{const d=S.devs[uid];return d?d.name+' '+portDef(uid,pid)
 let NOWOB=false;
 function wob(seed){if(NOWOB)return 0;const t=S.t;return 2.4*Math.sin(t*1.9+seed)+1.6*Math.sin(t*4.7+seed*2.3)+1.1*(Math.random()*2-1)-2;}
 function tName(t){
+  if(t==='live')return '실제 마이크 입력';
   if(t.startsWith('vox'))return VOX[+t.slice(3)];
   if(t.startsWith('dev:')){const d=S.devs[t.slice(4)];return d?d.name:'(없는 장비)';}
   return '없음';
 }
 function targetSPL(t){
+  if(t==='live')return LIVEIN.on?94:null; // 실제 마이크: 표준 음성 음압(94dB SPL) 기준으로 게인 단계 계산, 실제 소리는 입력 장치 그대로 (연주 정지와 무관)
   if(!S.playing)return null;
   if(t.startsWith('vox')){const i=+t.slice(3);return (i>=3?96:100)+wob(10+i*3);}
   if(t.startsWith('dev:')){
@@ -2199,7 +2201,7 @@ function sig(uid,pid,ctx,dep){
       if(spl==null)return {ok:false,why:d.name+' → '+tName(t)+' 에서 소리가 나지 않음',code:'silent'};
       if(T.phantom&&!ctx.phantom)return {ok:false,why:d.name+'(콘덴서) — +48V 팬텀 전원 꺼짐',code:'phantom'};
       const td=t.startsWith('dev:')?S.devs[t.slice(4)]:null;
-      const src=t.startsWith('vox')?t:td&&TD(td).kind==='amp'?'amp:'+td.uid:td?'dev:'+td.uid+':out':null;
+      const src=t==='live'?'live':t.startsWith('vox')?t:td&&TD(td).kind==='amp'?'amp:'+td.uid:td?'dev:'+td.uid+':out':null;
       return {ok:true,lvl:spl-94+T.sens,kind:'mic',bal:true,path:[tName(t),d.name],src,color:T.color};
     }
     case 'wrx':{
@@ -2212,7 +2214,7 @@ function sig(uid,pid,ctx,dep){
       if(!t||t==='none')return {ok:false,why:tx.name+' — 아무 소리도 집지 않음 (🎯 대상 지정)',code:'notgt'};
       const spl=targetSPL(t);if(spl==null)return {ok:false,why:tx.name+' → '+tName(t)+' 에서 소리가 나지 않음',code:'silent'};
       const td=t.startsWith('dev:')?S.devs[t.slice(4)]:null;
-      const src=t.startsWith('vox')?t:td&&TD(td).kind==='amp'?'amp:'+td.uid:td?'dev:'+td.uid+':out':null;
+      const src=t==='live'?'live':t.startsWith('vox')?t:td&&TD(td).kind==='amp'?'amp:'+td.uid:td?'dev:'+td.uid+':out':null;
       const line=d.props.lv==='line';
       return {ok:true,lvl:spl-94+TD(tx).sens+(line?30:0),kind:line?'line':'mic',bal:true,path:[tName(t),tx.name+' (무선 CH'+d.props.ch+')',d.name],src,color:TD(tx).color||'dyn'};
     }
@@ -2407,7 +2409,7 @@ function portHTML(uid,p,compact,lab){
 ${esc(JACK[p.jack].desc)}${p.jack==='xlr'?(p.dir==='in'?' · 암(Female) 단자':' · 수(Male) 단자'):''}"><i class="jk">${p.jack==='xlr'?JSVG[p.dir==='in'?'xlrF':'xlrM']:JSVG[p.jack]}</i><b>${esc(lab||p.label)}</b></div>`;
 }
 function micOpts(){
-  const o=[['none','— 대상 없음 (허공)']];VOX.forEach((v,i)=>o.push(['vox'+i,'🗣 '+v]));
+  const o=[['none','— 대상 없음 (허공)'],['live','🎙️ 실제 마이크 (내 입력 장치)']];VOX.forEach((v,i)=>o.push(['vox'+i,'🗣 '+v]));
   for(const x of Object.values(S.devs)){const t=TD(x);if(t.kind==='amp')o.push(['dev:'+x.uid,'📻 '+x.name+' 스피커 앞']);if(t.acoustic)o.push(['dev:'+x.uid,x.tpl==='adrum'?'🥁 '+x.name+' 앞':'🎸 '+x.name+' 사운드홀 앞']);}
   return o;
 }
@@ -2419,7 +2421,7 @@ function refreshMicSelects(force){
   const ins=$('#insMicTg');if(ins&&S.devs[S.sel]){ins.innerHTML=h;ins.value=S.devs[S.sel].props.target;}
 }
 function setMicTarget(d,v){
-  d.props.target=v;dirty();
+  d.props.target=v;dirty();try{liveCheck();}catch(e){}
   const sel=world.querySelector(`.dev[data-uid="${d.uid}"] select.mtg`);if(sel){sel.value=v;sel.classList.toggle('none',v==='none');}
   const ins=$('#insMicTg');if(ins&&S.sel===d.uid)ins.value=v;
 }
@@ -3689,7 +3691,7 @@ function setZoom(z,cx,cy){
 }
 $('#snd').onclick=()=>{A.userSet=true;audioToggle();};
 /* 🔊 앱 시작부터 소리 켜기 — 브라우저 정책상 첫 클릭/키 입력 때 켜져요 (사용자가 직접 끈 뒤엔 다시 켜지 않음) */
-window.autoSoundOn=()=>{try{if(!A.on&&!A.userSet)audioToggle();}catch(e){}};
+window.autoSoundOn=()=>{try{if(!A.on&&!A.userSet)audioToggle();}catch(e){}try{if(window.liveCheck)window.liveCheck();}catch(e){}};
 (()=>{const once=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('#snd'))return;
   ['pointerdown','keydown'].forEach(t=>removeEventListener(t,once,true));window.autoSoundOn();};
   ['pointerdown','keydown'].forEach(t=>addEventListener(t,once,true));})();
@@ -4064,6 +4066,7 @@ function irUpdate(x,f){
 }
 function srcNode(key){
   if(!key||!A.ctx)return null;
+  if(key==='live')return liveOutNode();
   if(key.startsWith('vox'))return A.P.voxOut[+key.slice(3)]||null;
   if(key.startsWith('dev:')){const[,uid,port]=key.split(':');return devOut(uid,port);}
   if(key.startsWith('amp:'))return S.devs[key.slice(4)]?ensureAmp(key.slice(4)).out:null;
@@ -6323,6 +6326,46 @@ try{Object.assign(AIO,JSON.parse(localStorage.getItem('sound-sim-aio')||'{}'));}
 const saveAIO=()=>{try{localStorage.setItem('sound-sim-aio',JSON.stringify({inId:AIO.inId,outId:AIO.outId,inGain:AIO.inGain,target:AIO.target}));}catch(e){}};
 
 const LMIC={on:false,stream:null,src:null,g:null,target:'vox0'};
+/* 🎙️ 마이크 대상 「실제 마이크」 — 선택한 입력 장치의 소리를 그 마이크의 소리로 사용 */
+const LIVEIN={on:false,starting:false,stream:null,src:null,g:null,buf:null};
+function liveOutNode(){
+  if(!A.ctx)return null;
+  if(!A.liveOut){A.liveOut=A.ctx.createGain();A.liveOut.gain.value=1;A.liveAn=A.ctx.createAnalyser();A.liveAn.fftSize=1024;A.liveOut.connect(A.liveAn);}
+  return A.liveOut;
+}
+function liveUsed(){return [...devList('mic'),...devList('wtx')].some(d=>d.props.target==='live');}
+async function startLiveIn(){
+  if(LIVEIN.on||LIVEIN.starting)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('이 브라우저에서는 실제 마이크 입력을 쓸 수 없어요. (https 주소나 실행 파일로 열어 주세요)','err');return;}
+  LIVEIN.starting=true;
+  try{
+    if(!A.ctx)audioInit();
+    if(!A.on)await audioToggle();
+    const opt={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
+    if(AIO.inId)opt.deviceId={exact:AIO.inId};
+    let stream;
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:opt});}
+    catch(e){stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+    AIO.perm=true;
+    const src=A.ctx.createMediaStreamSource(stream),g=A.ctx.createGain();g.gain.value=AIO.inGain||1.4;
+    src.connect(g);g.connect(liveOutNode());
+    Object.assign(LIVEIN,{on:true,stream,src,g});
+    const nm=((AIO.ins||[]).find(d=>d.deviceId===AIO.inId)||{}).label||stream.getAudioTracks()[0]?.label||'기본 입력 장치';
+    toast(`🎙️ 실제 마이크 연결: ${nm} — 이 마이크에는 반주 대신 내 목소리가 들어가요. (하울링 방지를 위해 헤드폰 권장)`,'ok');
+    dirty();
+  }catch(e){
+    toast('실제 마이크를 열 수 없어요. 브라우저의 마이크 권한을 허용하고, 「🔌 오디오 I/O」에서 입력 장치를 확인해 주세요.','warn');
+  }finally{LIVEIN.starting=false;}
+}
+function stopLiveIn(silent){
+  if(!LIVEIN.on)return;
+  try{LIVEIN.src&&LIVEIN.src.disconnect();}catch(e){}try{LIVEIN.g&&LIVEIN.g.disconnect();}catch(e){}
+  if(LIVEIN.stream)LIVEIN.stream.getTracks().forEach(t=>t.stop());
+  Object.assign(LIVEIN,{on:false,stream:null,src:null,g:null});
+  if(!silent)toast('🎙️ 실제 마이크 입력을 껐어요.');
+}
+function liveCheck(){const u=liveUsed();if(u&&!LIVEIN.on)startLiveIn();else if(!u&&LIVEIN.on)stopLiveIn(false);}
+window.liveCheck=liveCheck;
 function stopLiveMic(silent){
   if(!LMIC.on)return;
   LMIC.on=false;
@@ -6467,7 +6510,7 @@ function renderAIO(){
       <button id="aioScanBtn">🔄 장치 목록 새로고침</button>
     </div>`;
   $('#aioOutSel').onchange=e=>applyAudioOutput(e.target.value,false);
-  $('#aioInSel').onchange=e=>{AIO.inId=e.target.value;saveAIO();if(LMIC.on)toggleLiveMic(true);else toast('입력 장치를 선택했습니다. 「입력 시작」을 누르면 연결됩니다.');};
+  $('#aioInSel').onchange=e=>{AIO.inId=e.target.value;saveAIO();if(LIVEIN.on){stopLiveIn(true);startLiveIn();}if(LMIC.on)toggleLiveMic(true);else toast('입력 장치를 선택했습니다. 「입력 시작」을 누르면 연결됩니다.');};
   $('#aioTarget').onchange=e=>{AIO.target=e.target.value;saveAIO();if(LMIC.on)toggleLiveMic(true);};
   $('#aioInGain').oninput=e=>{const db=+e.target.value;AIO.inGain=Math.pow(10,db/20);$('#aioInGainV').textContent='+'+db+' dB';if(LMIC.g&&A.ctx)sp(LMIC.g.gain,AIO.inGain);saveAIO();};
   $('#aioMicBtn').onclick=()=>toggleLiveMic(false);
@@ -6750,6 +6793,7 @@ setInterval(()=>{
   if(tick%3===0)updIns();
   if(tick%7===0){updateLive();renderDiag();refreshListen();}
   if(tick%5===0){tutTick();tbTick();}
+  if(tick%30===0&&LIVEIN.on&&!liveUsed())stopLiveIn(true);
   if(tick%25===0)save();
   tick++;
 },80);
