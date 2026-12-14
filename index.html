@@ -1620,6 +1620,15 @@ details.chk-tut{border:1px solid rgba(110,231,183,.3);border-radius:10px;padding
 details.chk-tut>summary{cursor:pointer;font-weight:700;list-style:none}
 details.chk-tut .prog{height:6px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;margin:6px 0}
 details.chk-tut .prog i{display:block;height:100%;background:#6ee7b7}
+
+/* 🔠 글씨 크기 조절 → 상단 메뉴 버튼·드롭다운 메뉴에도 적용 */
+#app{grid-template-rows:minmax(86px,auto) 1fr}
+#top .trow{zoom:var(--uiz,1)}
+.pop button{font-size:calc(13px*var(--uiz,1))}
+.pop small{font-size:calc(11px*var(--uiz,1))}
+.tut{max-height:calc(100vh - var(--toph,86px) - 24px)}
+#gmPanel,#rhPanel{top:calc(var(--toph,86px) + 10px)}
+#rhPanel{max-height:calc(100vh - var(--toph,86px) - 24px)}
 </style>
 </head>
 <body>
@@ -6787,5 +6796,6 @@ document.getElementById('lkDonate').onclick=e=>{e.preventDefault();donateOpen();
 })();
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<script>/* 상단 메뉴 높이(글씨 크기에 따라 변함)를 CSS 변수로 */(function(){var t=document.getElementById('top');if(!t)return;function u(){document.documentElement.style.setProperty('--toph',Math.round(t.getBoundingClientRect().height)+'px');}u();if(window.ResizeObserver)new ResizeObserver(u).observe(t);addEventListener('resize',u);})();</script>
 </body>
 </html>
